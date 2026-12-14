@@ -1,8 +1,7 @@
 /* ==========================================================================
    National Land Acquisition & Management System (NLAMS)
-   Ministry of Rural Development, Government of India
-   Artisan-Crafted User Interface Stylesheet
-   Empathic • Human-Centric • Tactile Paper Cards • Earthy Narrative Design
+   Student Prototype — SIH26016 (Team SingularityX)
+   Stylesheet — Tactile Paper Cards • Earthy Narrative Design
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -96,7 +95,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   GIGW High Contrast Mode
+   High Contrast Mode
    -------------------------------------------------------------------------- */
 body.high-contrast {
   --canvas-parchment: #000000;
@@ -167,7 +166,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   3. Top Official GIGW Bar
+   3. Top Utility Bar
    -------------------------------------------------------------------------- */
 .gov-top-bar {
   background-color: var(--brand-indigo-dark);
@@ -187,20 +186,6 @@ body {
   align-items: center;
   gap: 12px;
 }
-
-.flag-symbol {
-  display: inline-flex;
-  flex-direction: column;
-  height: 11px;
-  width: 17px;
-  border-radius: 2px;
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-}
-.flag-symbol span { flex: 1; }
-.flag-symbol .saffron { background: #FF9933; }
-.flag-symbol .white { background: #FFFFFF; }
-.flag-symbol .green { background: #138808; }
 
 .gov-top-right {
   display: flex;
@@ -253,9 +238,26 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   4. Official Ministry Header (Artisan Paper Header)
+   4. Application Header & Prototype Banner
    -------------------------------------------------------------------------- */
-.official-header {
+.prototype-banner {
+  background-color: var(--accent-ochre-light);
+  color: var(--text-ink);
+  border-bottom: 1px solid var(--accent-ochre);
+  padding: 8px 24px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.2px;
+}
+
+body.high-contrast .prototype-banner {
+  background-color: #222200;
+  color: #FFE066;
+  border-bottom: 2px solid #FFE066;
+}
+
+.site-header {
   background: var(--card-paper-warm);
   background-image: 
     linear-gradient(180deg, #FFFFFF 0%, #FAF8F4 100%);
@@ -273,23 +275,31 @@ body {
   gap: 18px;
 }
 
-.emblem-wrapper {
+.brand-mark {
   flex-shrink: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 58px;
-  height: 58px;
+  padding: 0 12px;
+  height: 52px;
   border-radius: var(--radius-md);
-  background: var(--canvas-ivory);
-  border: 1px solid var(--border-deckle);
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+  background: linear-gradient(135deg, var(--brand-indigo) 0%, var(--brand-forest) 100%);
+  color: #FFFFFF;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  border: 1px solid var(--border-deckle-dark);
+  box-shadow: var(--shadow-paper-xs);
 }
 
-.emblem-img {
-  height: 48px;
-  width: auto;
-  filter: drop-shadow(0 2px 3px rgba(35, 25, 15, 0.15));
+.brand-mark-sm {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  border-radius: var(--radius-xs);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .brand-text {
@@ -406,7 +416,7 @@ body {
   color: var(--text-muted);
 }
 
-/* Header SSO Login Button */
+/* Header Demo Role Picker Button */
 .header-login-btn {
   background: linear-gradient(135deg, var(--brand-forest) 0%, var(--brand-forest-dark) 100%);
   color: #FFFFFF;
@@ -428,16 +438,6 @@ body {
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(36, 70, 51, 0.3);
 }
-
-/* Tricolor Strip */
-.tricolor-strip {
-  height: 4px;
-  display: flex;
-  width: 100%;
-}
-.tricolor-saffron { flex: 1; background-color: #D2832C; }
-.tricolor-white { flex: 1; background-color: #FFFFFF; }
-.tricolor-green { flex: 1; background-color: #244633; }
 
 /* --------------------------------------------------------------------------
    5. Gazette Ticker & Statutory Notice Bar
@@ -1735,7 +1735,7 @@ input:checked + .slider:before { transform: translateX(15px); }
 }
 
 /* --------------------------------------------------------------------------
-   16. Authentication Modal (Parichay SSO / IRCEP)
+   16. Demo Role Picker Modal
    -------------------------------------------------------------------------- */
 .modal-overlay {
   display: none;
@@ -1752,7 +1752,7 @@ input:checked + .slider:before { transform: translateX(15px); }
   animation: fadeInPanel 0.2s ease-out;
 }
 
-.login-modal-box {
+.role-modal-box {
   background: var(--card-paper);
   border: 1.5px solid var(--border-deckle-dark);
   border-radius: var(--radius-xl);
@@ -1762,7 +1762,7 @@ input:checked + .slider:before { transform: translateX(15px); }
   overflow: hidden;
 }
 
-.login-modal-header {
+.role-modal-header {
   background: linear-gradient(135deg, var(--brand-indigo) 0%, var(--brand-indigo-dark) 100%);
   color: #FFFFFF;
   padding: 16px 22px;
@@ -1771,7 +1771,7 @@ input:checked + .slider:before { transform: translateX(15px); }
   align-items: center;
   border-bottom: 2px solid var(--accent-gold-foil);
 }
-.login-modal-title {
+.role-modal-title {
   font-family: var(--font-serif);
   font-size: 15.5px;
   font-weight: 700;
@@ -1780,36 +1780,53 @@ input:checked + .slider:before { transform: translateX(15px); }
   gap: 10px;
 }
 
-.login-modal-body {
+.role-modal-body {
   padding: 24px;
 }
 
-.captcha-box {
+.role-picker-list {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-  margin-top: 8px;
 }
-.captcha-image-canvas {
-  background: var(--canvas-ivory);
+
+.role-picker-option {
+  width: 100%;
+  text-align: left;
+  background: var(--canvas-parchment);
   border: 1px solid var(--border-deckle-dark);
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: 5px;
-  padding: 8px 16px;
-  color: var(--brand-indigo);
-  user-select: none;
   border-radius: var(--radius-sm);
-  font-style: italic;
-  text-decoration: line-through;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,0.06);
+  padding: 12px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-ink);
+  font-family: var(--font-sans);
+  transition: all 0.2s ease;
+}
+
+.role-picker-option:hover,
+.role-picker-option:focus-visible {
+  background: var(--accent-sage-wash);
+  border-color: var(--brand-forest);
+  outline: none;
+}
+
+.role-picker-option strong {
+  font-size: 13.5px;
+  color: var(--brand-indigo);
+}
+
+.role-picker-option span {
+  font-size: 11.5px;
+  color: var(--text-muted);
 }
 
 /* --------------------------------------------------------------------------
-   17. Official Government Footer (Warm Slate & Parchment Accents)
+   17. Prototype Footer
    -------------------------------------------------------------------------- */
-.official-gov-footer {
+.site-footer {
   background: var(--brand-indigo-deep);
   color: #CBD5E1;
   font-size: 12px;
@@ -1863,7 +1880,7 @@ input:checked + .slider:before { transform: translateX(15px); }
   font-size: 11px;
   color: #64748B;
 }
-.footer-nic-badge {
+.footer-team-badge {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1905,7 +1922,7 @@ input:checked + .slider:before { transform: translateX(15px); }
   .form-group.full-width {
     grid-column: span 1;
   }
-  .official-header {
+  .site-header {
     flex-direction: column;
     gap: 16px;
     align-items: flex-start;
