@@ -216,3 +216,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node.js & Backend Runtime
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.env.*
+!.env.example
+
+# Application Logs, Uploads & Generated Files
+logs/
+uploads/
+generated/
+tmp/
+*.tmp
+coverage/

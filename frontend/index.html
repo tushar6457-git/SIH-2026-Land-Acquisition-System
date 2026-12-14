@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>National Land Acquisition & Management System (NLAMS) | Ministry of Rural Development | Government of India</title>
-  <meta name="description" content="Official Enterprise Portal for Web-based National Land Acquisition & Management System under RFCTLARR Act 2013, Ministry of Rural Development, Government of India.">
+  <title>NLAMS — Student Prototype (SIH26016 | Team SingularityX)</title>
+  <meta name="description" content="Student prototype for SIH26016 (Team SingularityX) demonstrating land acquisition workflows under the RFCTLARR Act 2013. All data is fictitious.">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,20 +13,15 @@
 </head>
 <body>
 
-  <!-- GIGW Accessibility Skip Link -->
+  <!-- Accessibility Skip Link -->
   <a href="#main-content" class="skip-link">Skip to Main Content</a>
 
-  <!-- Top GIGW Bar -->
+  <!-- Top Utility Bar -->
   <header class="gov-top-bar" role="banner">
     <div class="gov-top-left">
-      <span class="flag-symbol" aria-hidden="true">
-        <span class="saffron"></span>
-        <span class="white"></span>
-        <span class="green"></span>
-      </span>
-      <span data-en="GOVERNMENT OF INDIA" data-hi="भारत सरकार">GOVERNMENT OF INDIA</span>
+      <span data-en="SIH26016 STUDENT PROTOTYPE" data-hi="SIH26016 छात्र प्रोटोटाइप">SIH26016 STUDENT PROTOTYPE</span>
       <span style="opacity: 0.5;">|</span>
-      <span data-en="MINISTRY OF RURAL DEVELOPMENT" data-hi="ग्रामीण विकास मंत्रालय">MINISTRY OF RURAL DEVELOPMENT</span>
+      <span data-en="TEAM SINGULARITYX" data-hi="टीम सिंगुलैरिटीएक्स">TEAM SINGULARITYX</span>
     </div>
     <div class="gov-top-right">
       <div class="accessibility-controls" aria-label="Text Size and Contrast Controls">
@@ -45,70 +40,66 @@
     </div>
   </header>
 
-  <!-- Official Ministry Header -->
-  <section class="official-header">
+  <!-- Prototype Disclaimer Banner (visible on every view) -->
+  <div class="prototype-banner" role="note" data-en="Student prototype, not a Government of India website. All data is fictitious." data-hi="छात्र प्रोटोटाइप, यह भारत सरकार की वेबसाइट नहीं है। सभी डेटा काल्पनिक है।">
+    Student prototype, not a Government of India website. All data is fictitious.
+  </div>
+
+  <!-- Application Header -->
+  <section class="site-header">
     <div class="header-brand">
-      <!-- Official State Emblem of India (Ashoka Lion Capital - सत्यमेव जयते) -->
-      <div class="emblem-wrapper" title="State Emblem of India - सत्यमेव जयते">
-        <img src="images/emblem.png" alt="State Emblem of India - सत्यमेव जयते" class="emblem-img">
-      </div>
+      <!-- Prototype Text Mark -->
+      <div class="brand-mark" aria-hidden="true">NLAMS</div>
 
       <div class="brand-text">
-        <div class="brand-text-hindi" data-en="ग्रामीण विकास मंत्रालय | भूमि संसाधन विभाग" data-hi="ग्रामीण विकास मंत्रालय | भूमि संसाधन विभाग">
-          ग्रामीण विकास मंत्रालय | भूमि संसाधन विभाग
+        <div class="brand-text-hindi" data-en="SIH26016 Prototype • Team SingularityX" data-hi="SIH26016 प्रोटोटाइप • टीम सिंगुलैरिटीएक्स">
+          SIH26016 Prototype • Team SingularityX
         </div>
         <div class="brand-text-en">
           National Land Acquisition & Management System
         </div>
-        <div class="brand-subtext" data-en="Department of Land Resources • Government of India • RFCTLARR Act 2013" data-hi="भूमि संसाधन विभाग • भारत सरकार • भूमि अधिग्रहण अधिनियम 2013">
-          Department of Land Resources • Government of India • RFCTLARR Act 2013
+        <div class="brand-subtext" data-en="Student Prototype • RFCTLARR Act 2013 • Fictitious Sample Data" data-hi="छात्र प्रोटोटाइप • भूमि अधिग्रहण अधिनियम 2013 • काल्पनिक नमूना डेटा">
+          Student Prototype • RFCTLARR Act 2013 • Fictitious Sample Data
         </div>
       </div>
     </div>
 
     <div class="header-actions">
-      <!-- Simulate Role Selector (Prompt 1) -->
-      <div class="role-simulator" title="Switch User Role to test permission workflows">
-        <label for="role-simulator-select" class="role-label" data-en="Simulate Role:" data-hi="भूमिका अनुकरण:">Simulate Role:</label>
-        <select id="role-simulator-select" class="role-select" aria-label="Select User Role">
-          <option value="central" selected>🏛️ Central Ministry (MoRD / Line Ministry)</option>
-          <option value="state">🏢 State Govt (Revenue Dept, Maharashtra)</option>
-          <option value="district">⚖️ District Authority (CALA / Collector, Thane)</option>
+      <!-- Demo Role Selector -->
+      <div class="role-simulator" title="Switch demo role to preview labels">
+        <label for="role-simulator-select" class="role-label" data-en="Demo Role:" data-hi="डेमो भूमिका:">Demo Role:</label>
+        <select id="role-simulator-select" class="role-select" aria-label="Select Demo Role">
+          <option value="central" selected>Demo Central User</option>
+          <option value="state">Demo State User (Maharashtra)</option>
+          <option value="district">Demo District User (Thane)</option>
         </select>
       </div>
 
-      <!-- User Profile Badge -->
+      <!-- Demo User Profile Badge -->
       <div class="user-profile-badge">
-        <div class="avatar-circle" title="User Authenticated">SK</div>
+        <div class="avatar-circle" id="user-profile-avatar" title="Demo User (No Login Required)">DC</div>
         <div class="user-info-text">
-          <span class="user-name" id="user-profile-name">Dr. S. K. Sharma, IAS</span>
-          <span class="user-designation" id="user-profile-role">Joint Secretary (DoLR), MoRD</span>
+          <span class="user-name" id="user-profile-name">Demo Central User</span>
+          <span class="user-designation" id="user-profile-role">Central Role (Demo View)</span>
         </div>
       </div>
 
-      <!-- Official IRCEP/Parichay SSO Login Button -->
-      <button id="btn-open-login-modal" class="header-login-btn" aria-label="Open Login Authentication">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-        <span data-en="SSO Portal Login" data-hi="एसएसओ लॉगिन">SSO Portal Login</span>
+      <!-- Demo Role Picker Modal Button -->
+      <button id="btn-open-role-modal" class="header-login-btn" aria-label="Open Demo Role Picker">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+        <span data-en="Switch Demo Role" data-hi="डेमो भूमिका बदलें">Switch Demo Role</span>
       </button>
     </div>
   </section>
 
-  <!-- Tricolor Accent Strip -->
-  <div class="tricolor-strip" aria-hidden="true">
-    <div class="tricolor-saffron"></div>
-    <div class="tricolor-white"></div>
-    <div class="tricolor-green"></div>
-  </div>
-
-  <!-- Gazette Ticker / Statutory Alert -->
-  <div class="gazette-ticker-bar" role="alert">
-    <span class="ticker-badge" data-en="Gazette Alert" data-hi="राजपत्र सूचना">Gazette Alert</span>
+  <!-- Sample Alert Ticker -->
+  <div class="gazette-ticker-bar" role="status">
+    <span class="ticker-badge" data-en="Mock Notice" data-hi="नमूना सूचना">Mock Notice</span>
     <span class="ticker-content" id="live-ticker-text">
-      Preliminary Notification under Section 11(1) of RFCTLARR Act 2013 issued for Thane-Palghar Industrial Corridor (P-409A to 414). Direct compensation claims portal live.
+      Fictitious sample alert: Preliminary Notification under Section 11(1) of RFCTLARR Act 2013 previewed for Thane-Palghar Industrial Corridor demo parcels (P-409A to 413).
     </span>
     <span style="font-size: 11px; color: #A34930; font-weight: 700; white-space: nowrap;">
-      Scope: <span id="role-scope-badge">National Jurisdiction (All States)</span>
+      Scope: <span id="role-scope-badge">Demo Scope: All States (Mock Data)</span>
     </span>
   </div>
 
@@ -197,10 +188,10 @@
       <div class="sidebar-footer">
         <div class="status-row">
           <span class="status-indicator-dot"></span>
-          <span style="font-weight:700; color:#E2E8F0;">NLAMS Node Active</span>
+          <span style="font-weight:700; color:#E2E8F0;">Demo Mode (Mock Data)</span>
         </div>
-        <div>System Build: v4.2.8-Gov</div>
-        <div>NIC Delhi Data Center</div>
+        <div>SIH26016 — Student Prototype</div>
+        <div>Team SingularityX</div>
       </div>
     </nav>
 
@@ -298,7 +289,7 @@
               <path d="M50 25 V 48 M42 35 Q 50 25 58 35" stroke="#C45F43" stroke-width="2"/>
             </svg>
             <div class="metric-card-header">
-              <span class="metric-title" data-en="Direct Solatium Disbursed (₹)" data-hi="वितरित मुआवज़ा (₹)">Direct Solatium Disbursed (₹)</span>
+              <span class="metric-title" data-en="Compensation Disbursed (₹)" data-hi="वितरित मुआवज़ा (₹)">Compensation Disbursed (₹)</span>
               <div class="metric-icon-box" title="Direct Benefit Transfer via Escrow">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M3 15c2 4 6 6 9 6s7-2 9-6"/>
@@ -462,7 +453,7 @@
 
             <!-- Stage 2 -->
             <div class="statutory-step-box completed">
-              <div class="step-icon-badge" title="Official Gazette">
+              <div class="step-icon-badge" title="Sample Gazette Notice">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
               </div>
               <div class="step-sec">STAGE 2: SEC 11</div>
@@ -547,7 +538,7 @@
         </div>
 
         <!-- Master Proposal Form -->
-        <form id="proposal-master-form" onsubmit="return false;">
+        <form id="proposal-master-form">
 
           <!-- STEP 1: Project Details (Prompt 3 requirement) -->
           <div id="step-panel-1" class="form-step-panel active">
@@ -568,7 +559,7 @@
                       <span class="required">*</span>
                     </label>
                     <input type="text" id="prop-project-name" class="gov-input" placeholder="e.g. Western Dedicated Freight Corridor - Sector 4 Extension" value="Western Dedicated Freight Corridor (Thane-Palghar Expressway Connector)">
-                    <span class="form-help-text" data-en="Official nomenclature as sanctioned in the Administrative Approval (AA)." data-hi="प्रशासनिक स्वीकृति में उल्लेखित आधिकारिक नाम।">Official nomenclature as sanctioned in the Administrative Approval (AA).</span>
+                    <span class="form-help-text" data-en="Project name as entered in the Administrative Approval (AA)." data-hi="प्रशासनिक स्वीकृति में दर्ज परियोजना का नाम।">Project name as entered in the Administrative Approval (AA).</span>
                   </div>
 
                   <!-- Sponsoring Ministry Dropdown -->
@@ -1205,99 +1196,84 @@
     </main>
   </div>
 
-  <!-- Modal: Official Government SSO / IRCEP Login Modal -->
-  <div id="login-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="login-modal-box">
-      <div class="login-modal-header">
-        <div class="login-modal-title" id="modal-title">
-          <img src="images/emblem.png" alt="Emblem" style="height:28px; width:auto; filter:drop-shadow(0 1px 2px rgba(0,0,0,0.3));">
-          <span>Official Portal Authentication (Parichay SSO)</span>
+  <!-- Modal: Demo Role Picker (No authentication / mock prototype only) -->
+  <div id="role-picker-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="role-modal-box">
+      <div class="role-modal-header">
+        <div class="role-modal-title" id="modal-title">
+          <span class="brand-mark brand-mark-sm" aria-hidden="true">NLAMS</span>
+          <span>Select Demo Role</span>
         </div>
         <button id="modal-close-btn" class="popup-close-btn" aria-label="Close dialog">×</button>
       </div>
 
-      <div class="login-modal-body">
-        <div style="font-size:11.5px; color:#475569; background:#F8FAFC; border:1px solid #CBD5E1; padding:8px 10px; border-radius:3px; margin-bottom:16px;">
-          <strong>Security Notice:</strong> Authorized access for Ministry Officials, State Revenue Commissioners, and CALA Competent Authorities under IT Act 2000.
+      <div class="role-modal-body">
+        <div style="font-size:12px; color:#475569; background:#F8FAFC; border:1px solid #CBD5E1; padding:10px 12px; border-radius:6px; margin-bottom:16px;">
+          <strong>Prototype Notice:</strong> Real authentication is not implemented yet. Choose a demo role below to preview role labels with fictitious data.
         </div>
 
-        <form id="gov-auth-form">
-          <div class="form-group">
-            <label class="form-label" for="login-id">User ID / Service Email</label>
-            <input type="text" id="login-id" class="gov-input" placeholder="e.g. sk.sharma@gov.in" value="sk.sharma@gov.in" required>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="login-pass">Official Password</label>
-            <input type="password" id="login-pass" class="gov-input" value="••••••••••••" required>
-          </div>
-
-          <!-- Captcha Verification (Referencing ircep.gov.in / RABH) -->
-          <div class="form-group">
-            <label class="form-label" for="captcha-input">Security Verification Code (Captcha)</label>
-            <div class="captcha-box">
-              <span id="captcha-text" class="captcha-image-canvas">7X9K2</span>
-              <button type="button" id="btn-refresh-captcha" class="btn-secondary" style="padding:6px 10px;" title="Refresh Captcha">🔄</button>
-              <button type="button" id="btn-audio-captcha" class="btn-secondary" style="padding:6px 10px;" title="Audio Captcha">🔊</button>
-            </div>
-            <input type="text" id="captcha-input" class="gov-input" placeholder="Enter Captcha code shown above" style="margin-top:6px;" required>
-          </div>
-
-          <div style="margin-top:20px; display:flex; gap:10px;">
-            <button type="submit" class="btn-primary" style="flex:1; justify-content:center;">
-              Secure Parichay Login
-            </button>
-          </div>
-        </form>
+        <div class="role-picker-list">
+          <button type="button" class="role-picker-option" data-role="central">
+            <strong>Demo Central User</strong>
+            <span>Central Role (Demo View) — All States (Mock Data)</span>
+          </button>
+          <button type="button" class="role-picker-option" data-role="state">
+            <strong>Demo State User</strong>
+            <span>State Role (Demo — Maharashtra) — Mock Data</span>
+          </button>
+          <button type="button" class="role-picker-option" data-role="district">
+            <strong>Demo District User</strong>
+            <span>District Role (Demo — Thane & Palghar) — Mock Data</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Official Government Footer (Prompt & Reference Compliant) -->
-  <footer class="official-gov-footer" role="contentinfo">
+  <!-- Prototype Footer -->
+  <footer class="site-footer" role="contentinfo">
     <div class="footer-top">
       <div>
-        <div class="footer-col-title">About the Portal</div>
+        <div class="footer-col-title">About This Prototype</div>
         <p style="font-size:12px; line-height:1.6; color:#94A3B8;">
-          The National Land Acquisition & Management System (NLAMS) is an end-to-end digital governance platform implemented by the Department of Land Resources (DoLR), Ministry of Rural Development, Government of India, ensuring transparent implementation of RFCTLARR Act 2013 and PM Gati Shakti National Master Plan.
+          NLAMS is a student prototype built by Team SingularityX for Smart India Hackathon problem statement SIH26016, exploring digital workflows for land acquisition under the RFCTLARR Act 2013. It is not affiliated with the Government of India, and all displayed figures, parcels, and records are fictitious.
         </p>
       </div>
       <div>
-        <div class="footer-col-title">Acts & Rules</div>
+        <div class="footer-col-title">Reference</div>
         <ul class="footer-links">
-          <li><a href="#reports">RFCTLARR Act 2013</a></li>
-          <li><a href="#reports">National SIA Guidelines</a></li>
-          <li><a href="#reports">Direct Benefit Transfer (DBT) Mandate</a></li>
-          <li><a href="#reports">Compulsory Solatium Rules</a></li>
+          <li><a href="#reports">RFCTLARR Act 2013 (Mock Summary)</a></li>
+          <li><a href="#proposals">Proposal Workflow (Demo UI)</a></li>
+          <li><a href="#gis">Cadastral Map (Sample SVG)</a></li>
+          <li><a href="#records">Land Records (Sample Table)</a></li>
         </ul>
       </div>
       <div>
-        <div class="footer-col-title">Portals & Links</div>
+        <div class="footer-col-title">Current Stack</div>
         <ul class="footer-links">
-          <li><a href="#">Ministry of Rural Development (MoRD)</a></li>
-          <li><a href="#">PM Gati Shakti Portal</a></li>
-          <li><a href="#">Parichay National SSO</a></li>
-          <li><a href="#">CPGRAMS Grievance Redressal</a></li>
+          <li><a href="#dashboard">Vanilla HTML / CSS / JS</a></li>
+          <li><a href="#dashboard">Node.js &amp; Express API</a></li>
+          <li><a href="#dashboard">PostgreSQL / PostGIS (Planned)</a></li>
+          <li><a href="#dashboard">Authentication &amp; RBAC (Planned)</a></li>
         </ul>
       </div>
       <div>
-        <div class="footer-col-title">GIGW Compliance</div>
+        <div class="footer-col-title">Prototype Notes</div>
         <ul class="footer-links">
-          <li><a href="#">Accessibility Statement</a></li>
-          <li><a href="#">Website Policies</a></li>
-          <li><a href="#">Terms & Conditions</a></li>
-          <li><a href="#">Security Audit Certificate (STQC)</a></li>
+          <li><a href="#dashboard">Student Prototype (SIH26016)</a></li>
+          <li><a href="#dashboard">Fictitious Sample Data Only</a></li>
+          <li><a href="#dashboard">No Real Login or Submissions</a></li>
+          <li><a href="#dashboard">Accessibility Controls Included</a></li>
         </ul>
       </div>
     </div>
 
     <div class="footer-bottom">
       <div>
-        © 2026 Department of Land Resources, Ministry of Rural Development, Government of India. All Rights Reserved.
+        Student prototype — Team SingularityX (SIH26016). Not a Government of India website. All data is fictitious.
       </div>
-      <div class="footer-nic-badge">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-        <span>Designed, Developed and Hosted by <strong>National Informatics Centre (NIC)</strong></span>
+      <div class="footer-team-badge">
+        <span>Built by <strong>Team SingularityX</strong> • Smart India Hackathon SIH26016</span>
       </div>
     </div>
   </footer>

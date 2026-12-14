@@ -1,22 +1,22 @@
 /**
  * National Land Acquisition & Management System (NLAMS)
- * Ministry of Rural Development, Government of India
- * Enterprise Frontend Application Logic
+ * Student Prototype — SIH26016 (Team SingularityX)
+ * Frontend Application Logic (Mock Data Only)
  */
 
 document.addEventListener('DOMContentLoaded', () => {
   initAccessibility();
   initNavigation();
-  initRoleSimulation();
+  const applyDemoRole = initRoleSimulation();
   initDashboardChart();
   initProposalWizard();
   initGISMapViewer();
-  initLoginModal();
+  initRolePickerModal(applyDemoRole);
   updateCurrentTimestamp();
 });
 
 /* ==========================================================================
-   1. GIGW Accessibility & Language Toggles
+   1. Accessibility & Language Toggles
    ========================================================================== */
 function initAccessibility() {
   let baseSize = 14;
@@ -148,46 +148,56 @@ function initNavigation() {
 }
 
 /* ==========================================================================
-   3. Role Simulator (Central Ministry, State Govt, District Authority)
+   3. Demo Role Simulator (UI Labels Only — No Auth or RBAC)
    ========================================================================== */
 function initRoleSimulation() {
   const roleSelect = document.getElementById('role-simulator-select');
   const userName = document.getElementById('user-profile-name');
   const userRole = document.getElementById('user-profile-role');
+  const userAvatar = document.getElementById('user-profile-avatar');
   const roleScopeBadge = document.getElementById('role-scope-badge');
 
   const roleProfiles = {
     'central': {
-      name: 'Dr. S. K. Sharma, IAS',
-      role: 'Joint Secretary (DoLR), MoRD',
-      scope: 'National Jurisdiction (All States)',
-      alertText: 'Active Session: Central Ministry level clearance authority under RFCTLARR Act Sec 11.'
+      name: 'Demo Central User',
+      initials: 'DC',
+      role: 'Central Role (Demo View)',
+      scope: 'Demo Scope: All States (Mock Data)'
     },
     'state': {
-      name: 'Shri R. V. Kulkarni, IAS',
-      role: 'Principal Secretary (Revenue), Maharashtra',
-      scope: 'State Level: Maharashtra',
-      alertText: 'Active Session: State Revenue Department monitoring 34 active linear infrastructure projects.'
+      name: 'Demo State User',
+      initials: 'DS',
+      role: 'State Role (Demo — Maharashtra)',
+      scope: 'Demo Scope: Maharashtra (Mock Data)'
     },
     'district': {
-      name: 'Ms. Ananya Deshmukh, IAS',
-      role: 'Collector & CALA, Thane District',
-      scope: 'District Level: Thane & Palghar',
-      alertText: 'Active Session: Competent Authority for Land Acquisition (CALA) for NH-48 & DFC corridors.'
+      name: 'Demo District User',
+      initials: 'DD',
+      role: 'District Role (Demo — Thane)',
+      scope: 'Demo Scope: Thane & Palghar (Mock Data)'
     }
   };
 
+  function applyRole(roleKey) {
+    const validKey = roleProfiles[roleKey] ? roleKey : 'central';
+    const selected = roleProfiles[validKey];
+
+    if (roleSelect) roleSelect.value = validKey;
+    if (userName) userName.textContent = selected.name;
+    if (userRole) userRole.textContent = selected.role;
+    if (userAvatar) userAvatar.textContent = selected.initials;
+    if (roleScopeBadge) roleScopeBadge.textContent = selected.scope;
+
+    showToastNotification(`Switched demo view to: ${selected.name}`);
+  }
+
   if (roleSelect) {
     roleSelect.addEventListener('change', () => {
-      const selected = roleProfiles[roleSelect.value] || roleProfiles['central'];
-      if (userName) userName.textContent = selected.name;
-      if (userRole) userRole.textContent = selected.role;
-      if (roleScopeBadge) roleScopeBadge.textContent = selected.scope;
-
-      // Show brief notification
-      showToastNotification(`Switched role to: ${selected.role}`);
+      applyRole(roleSelect.value);
     });
   }
+
+  return applyRole;
 }
 
 function showToastNotification(message) {
@@ -481,10 +491,10 @@ function initProposalWizard() {
   });
 
   // Next and Prev Buttons
+  const form = document.getElementById('proposal-master-form');
   const btnNext1 = document.getElementById('btn-step1-next');
   const btnNext2 = document.getElementById('btn-step2-next');
   const btnNext3 = document.getElementById('btn-step3-next');
-  const btnSubmit = document.getElementById('btn-step4-submit');
 
   const btnPrev2 = document.getElementById('btn-step2-prev');
   const btnPrev3 = document.getElementById('btn-step3-prev');
@@ -511,20 +521,21 @@ function initProposalWizard() {
   if (btnCancel) {
     btnCancel.addEventListener('click', () => {
       if (confirm('Are you sure you want to cancel? Any unsaved proposal data will be reset.')) {
-        document.getElementById('proposal-master-form').reset();
+        if (form) form.reset();
         showStep(1);
       }
     });
   }
 
-  if (btnSubmit) {
-    btnSubmit.addEventListener('click', (e) => {
+  if (form) {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (currentStep !== 4) return;
       const refNo = 'PROP/2026/MHA/' + Math.floor(1000 + Math.random() * 9000);
       alert(`Proposal Submitted Successfully!\n\nReference ID: ${refNo}\nStatutory Notice: Forwarded to Principal Secretary (Revenue) and CALA for Section 4 SIA verification.`);
       showToastNotification(`New Proposal ${refNo} Registered.`);
       showStep(1);
-      document.getElementById('proposal-master-form').reset();
+      form.reset();
     });
   }
 
@@ -683,71 +694,43 @@ function initGISMapViewer() {
 }
 
 /* ==========================================================================
-   7. IRCEP/Railbhoomi Reference Login Modal & Captcha
+   7. Demo Role Picker Modal (No Password, Captcha, or Authentication)
    ========================================================================== */
-function initLoginModal() {
-  const modal = document.getElementById('login-modal');
-  const openBtn = document.getElementById('btn-open-login-modal');
+function initRolePickerModal(applyDemoRole) {
+  const modal = document.getElementById('role-picker-modal');
+  const openBtn = document.getElementById('btn-open-role-modal');
   const closeBtn = document.getElementById('modal-close-btn');
-  const btnRefreshCaptcha = document.getElementById('btn-refresh-captcha');
-  const btnAudioCaptcha = document.getElementById('btn-audio-captcha');
-  const captchaCanvas = document.getElementById('captcha-text');
-  const loginForm = document.getElementById('gov-auth-form');
+  const roleButtons = document.querySelectorAll('.role-picker-option[data-role]');
 
-  function generateCaptcha() {
-    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-    let code = '';
-    for (let i = 0; i < 5; i++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    if (captchaCanvas) captchaCanvas.textContent = code;
+  if (!modal) return;
+
+  function closeModal() {
+    modal.classList.remove('active');
   }
 
-  if (openBtn && modal) {
+  if (openBtn) {
     openBtn.addEventListener('click', () => {
-      generateCaptcha();
       modal.classList.add('active');
     });
   }
 
-  if (closeBtn && modal) {
-    closeBtn.addEventListener('click', () => {
-      modal.classList.remove('active');
-    });
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closeModal);
   }
 
-  if (btnRefreshCaptcha) {
-    btnRefreshCaptcha.addEventListener('click', generateCaptcha);
-  }
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
 
-  if (btnAudioCaptcha) {
-    btnAudioCaptcha.addEventListener('click', () => {
-      const code = captchaCanvas ? captchaCanvas.textContent : '';
-      if ('speechSynthesis' in window && code) {
-        const utterance = new SpeechSynthesisUtterance(code.split('').join(' '));
-        utterance.rate = 0.8;
-        window.speechSynthesis.speak(utterance);
-      } else {
-        alert(`Captcha Audio: ${code}`);
+  roleButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const roleKey = btn.getAttribute('data-role');
+      if (typeof applyDemoRole === 'function') {
+        applyDemoRole(roleKey);
       }
+      closeModal();
     });
-  }
-
-  if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const enteredCaptcha = document.getElementById('captcha-input').value.trim();
-      const actualCaptcha = captchaCanvas ? captchaCanvas.textContent : '';
-
-      if (enteredCaptcha.toUpperCase() !== actualCaptcha) {
-        alert('Invalid Captcha Code. Please re-enter the code displayed.');
-        generateCaptcha();
-        return;
-      }
-
-      alert('Single Sign-On (Parichay / Jan Parichay) Authentication Verified.\nSession logged into National Land Acquisition & Management System.');
-      modal.classList.remove('active');
-      showToastNotification('User Authenticated via National Single Sign-On');
-    });
-  }
+  });
 }
