@@ -6,11 +6,14 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   initAccessibility();
-  initNavigation();
+  const activateView = initNavigation();
   const applyDemoRole = initRoleSimulation();
   initDashboardChart();
   initProposalWizard();
-  initGISMapViewer();
+  const selectParcel = initGISMapViewer();
+  initLandRecords(activateView, selectParcel);
+  initReportsDemo();
+  initHashRouting(activateView, selectParcel);
   initRolePickerModal(applyDemoRole);
   updateCurrentTimestamp();
 });
@@ -104,6 +107,24 @@ function updateCurrentTimestamp() {
 /* ==========================================================================
    2. Navigation & View Routing
    ========================================================================== */
+const HASH_TO_VIEW = {
+  '#dashboard': 'view-dashboard',
+  '#proposals': 'view-proposals',
+  '#gis': 'view-gis',
+  '#records': 'view-records',
+  '#rr': 'view-rr',
+  '#reports': 'view-reports'
+};
+
+const VIEW_TO_HASH = {
+  'view-dashboard': '#dashboard',
+  'view-proposals': '#proposals',
+  'view-gis': '#gis',
+  'view-records': '#records',
+  'view-rr': '#rr',
+  'view-reports': '#reports'
+};
+
 function initNavigation() {
   const navLinks = document.querySelectorAll('.nav-link[data-target]');
   const views = document.querySelectorAll('.view-panel');
@@ -119,32 +140,89 @@ function initNavigation() {
     'view-reports': { title: 'Statutory Reports & Gazette Notifications', crumb: 'Reports' }
   };
 
+  function activateView(targetId, options = {}) {
+    if (!titlesMap[targetId]) return false;
+
+    navLinks.forEach(l => {
+      l.classList.toggle('active', l.getAttribute('data-target') === targetId);
+    });
+
+    views.forEach(v => {
+      v.classList.toggle('active', v.id === targetId);
+    });
+
+    if (pageMainTitle) pageMainTitle.textContent = titlesMap[targetId].title;
+    if (breadcrumbCurrent) breadcrumbCurrent.textContent = titlesMap[targetId].crumb;
+
+    if (options.updateHash !== false && VIEW_TO_HASH[targetId] && typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
+      const nextHash = options.parcelId && targetId === 'view-gis'
+        ? `${VIEW_TO_HASH[targetId]}?parcel=${encodeURIComponent(options.parcelId)}`
+        : VIEW_TO_HASH[targetId];
+      window.history.replaceState(null, '', nextHash);
+    }
+
+    if (options.scroll !== false && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return true;
+  }
+
   navLinks.forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
       const targetId = link.getAttribute('data-target');
-
-      // Update Nav active styling
-      navLinks.forEach(l => l.classList.remove('active'));
-      link.classList.add('active');
-
-      // Switch view panel
-      views.forEach(v => {
-        v.classList.remove('active');
-        if (v.id === targetId) {
-          v.classList.add('active');
-        }
-      });
-
-      // Update breadcrumbs and titles
-      if (titlesMap[targetId]) {
-        if (pageMainTitle) pageMainTitle.textContent = titlesMap[targetId].title;
-        if (breadcrumbCurrent) breadcrumbCurrent.textContent = titlesMap[targetId].crumb;
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      activateView(targetId, { updateHash: true });
     });
   });
+
+  return activateView;
+}
+
+function resolveHashTarget(rawHash) {
+  if (!rawHash) return null;
+  const [baseHash, query] = String(rawHash).split('?');
+  const targetId = HASH_TO_VIEW[baseHash];
+  if (!targetId) return null;
+  let parcelId = null;
+  if (query) {
+    const params = new URLSearchParams(query);
+    parcelId = params.get('parcel');
+  }
+  return { targetId, parcelId };
+}
+
+function initHashRouting(activateView, selectParcel) {
+  if (typeof activateView !== 'function') return;
+
+  // Bind non-sidebar hash links (breadcrumbs, footer links, excluding .nav-link and .view-gis-link)
+  const hashLinks = document.querySelectorAll('a[href^="#"]');
+  hashLinks.forEach(anchor => {
+    if (anchor.classList.contains('nav-link') || anchor.classList.contains('view-gis-link')) {
+      return;
+    }
+    const href = anchor.getAttribute('href');
+    if (!HASH_TO_VIEW[href]) return;
+
+    anchor.addEventListener('click', (e) => {
+      e.preventDefault();
+      activateView(HASH_TO_VIEW[href], { updateHash: true });
+    });
+  });
+
+  function applyCurrentHash() {
+    const currentHash = (typeof window !== 'undefined' && window.location) ? window.location.hash : '';
+    const resolved = resolveHashTarget(currentHash);
+    if (!resolved) return;
+    activateView(resolved.targetId, { updateHash: false, scroll: false });
+    if (resolved.targetId === 'view-gis' && resolved.parcelId && typeof selectParcel === 'function') {
+      selectParcel(resolved.parcelId);
+    }
+  }
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('hashchange', applyCurrentHash);
+  }
+  applyCurrentHash();
 }
 
 /* ==========================================================================
@@ -221,7 +299,15 @@ function showToastNotification(message) {
   toast.style.display = 'flex';
   toast.style.alignItems = 'center';
   toast.style.gap = '8px';
-  toast.innerHTML = `<span style="color:#C45F43; font-size:16px;">📜</span> <span>${message}</span>`;
+  const iconSpan = document.createElement('span');
+  iconSpan.style.color = '#C45F43';
+  iconSpan.style.fontSize = '16px';
+  iconSpan.textContent = '📜';
+
+  const messageSpan = document.createElement('span');
+  messageSpan.textContent = String(message ?? '');
+
+  toast.append(iconSpan, messageSpan);
 
   document.body.appendChild(toast);
   setTimeout(() => {
@@ -233,22 +319,58 @@ function showToastNotification(message) {
 }
 
 /* ==========================================================================
-   4. Prompt 2: State-wise Acquisition Progress Chart (Recharts-style SVG)
-   ========================================================================== */
-/* ==========================================================================
    4. State-wise Acquisition Progress Chart (Artisan Watercolor & Storytelling)
    ========================================================================== */
+const STATE_ACQUISITION_DATA = [
+  { state: 'Maharashtra', acquired: 34200, pending: 12800, narrative: 'Western Freight Corridor • Vasai-Palghar' },
+  { state: 'Uttar Pradesh', acquired: 28900, pending: 15400, narrative: 'Ganga Expressway • Purvanchal Links' },
+  { state: 'Gujarat', acquired: 22600, pending: 7900, narrative: 'Coastal Economic Zone • Bharuch-Surat' },
+  { state: 'Odisha', acquired: 12720, pending: 8300, narrative: 'Greenfield Mineral Corridor • Sambalpur' }
+];
+
+function computeDashboardSummary(data) {
+  const totalAcquired = data.reduce((sum, item) => sum + item.acquired, 0);
+  const totalPending = data.reduce((sum, item) => sum + item.pending, 0);
+  const totalNotified = totalAcquired + totalPending;
+  const possessionPct = totalNotified > 0
+    ? ((totalAcquired / totalNotified) * 100).toFixed(1)
+    : '0.0';
+
+  return {
+    totalAcquired,
+    totalPending,
+    totalNotified,
+    possessionPct
+  };
+}
+
+function syncDashboardKpis(summary) {
+  const notifiedEl = document.getElementById('kpi-total-notified');
+  const acquiredEl = document.getElementById('kpi-total-acquired');
+  const pctEl = document.getElementById('kpi-possession-pct');
+  const storyAcquiredEl = document.getElementById('story-total-acquired');
+
+  if (notifiedEl) {
+    notifiedEl.textContent = `${summary.totalNotified.toLocaleString('en-IN')} Ha`;
+  }
+  if (acquiredEl) {
+    acquiredEl.textContent = `${summary.totalAcquired.toLocaleString('en-IN')} Ha`;
+  }
+  if (pctEl) {
+    pctEl.textContent = `🌳 ${summary.possessionPct}% Possession Handover`;
+  }
+  if (storyAcquiredEl) {
+    storyAcquiredEl.textContent = `${summary.totalAcquired.toLocaleString('en-IN')} Hectares`;
+  }
+}
+
 function initDashboardChart() {
+  const chartData = STATE_ACQUISITION_DATA;
+  syncDashboardKpis(computeDashboardSummary(chartData));
+
   const svg = document.getElementById('svg-state-chart');
   const tooltip = document.getElementById('chart-tooltip');
   if (!svg) return;
-
-  const chartData = [
-    { state: 'Maharashtra', acquired: 34200, pending: 12800, narrative: 'Western Freight Corridor • Vasai-Palghar' },
-    { state: 'Uttar Pradesh', acquired: 28900, pending: 15400, narrative: 'Ganga Expressway • Purvanchal Links' },
-    { state: 'Gujarat', acquired: 22600, pending: 7900, narrative: 'Coastal Economic Zone • Bharuch-Surat' },
-    { state: 'Odisha', acquired: 12720, pending: 8300, narrative: 'Greenfield Mineral Corridor • Sambalpur' }
-  ];
 
   const maxVal = 50000;
   const svgWidth = 620;
@@ -258,7 +380,7 @@ function initDashboardChart() {
   const innerHeight = svgHeight - margin.top - margin.bottom;
 
   // Clear existing
-  svg.innerHTML = '';
+  svg.textContent = '';
 
   // SVG Namespace
   const ns = "http://www.w3.org/2000/svg";
@@ -425,14 +547,43 @@ function initDashboardChart() {
 
       if (tooltip) {
         tooltip.style.display = 'block';
-        tooltip.innerHTML = `
-          <div style="font-family:Lora, serif; font-size:13.5px; font-weight:700; color:#1C2B39; margin-bottom:3px; display:flex; align-items:center; gap:6px;">
-            <span>📍 ${state}</span>
-          </div>
-          <div style="font-size:11px; color:#6E7E8F; margin-bottom:2px;">${type}:</div>
-          <div style="font-size:15px; font-weight:800; color:#C45F43; margin-bottom:4px;">${val}</div>
-          <div style="font-size:10.5px; color:#485664; border-top:1px dashed #D2C6B6; padding-top:4px;">${note}</div>
-        `;
+        tooltip.textContent = '';
+
+        const headerDiv = document.createElement('div');
+        headerDiv.style.fontFamily = 'Lora, serif';
+        headerDiv.style.fontSize = '13.5px';
+        headerDiv.style.fontWeight = '700';
+        headerDiv.style.color = '#1C2B39';
+        headerDiv.style.marginBottom = '3px';
+        headerDiv.style.display = 'flex';
+        headerDiv.style.alignItems = 'center';
+        headerDiv.style.gap = '6px';
+
+        const stateSpan = document.createElement('span');
+        stateSpan.textContent = `📍 ${state || ''}`;
+        headerDiv.appendChild(stateSpan);
+
+        const typeDiv = document.createElement('div');
+        typeDiv.style.fontSize = '11px';
+        typeDiv.style.color = '#6E7E8F';
+        typeDiv.style.marginBottom = '2px';
+        typeDiv.textContent = `${type || ''}:`;
+
+        const valDiv = document.createElement('div');
+        valDiv.style.fontSize = '15px';
+        valDiv.style.fontWeight = '800';
+        valDiv.style.color = '#C45F43';
+        valDiv.style.marginBottom = '4px';
+        valDiv.textContent = val || '';
+
+        const noteDiv = document.createElement('div');
+        noteDiv.style.fontSize = '10.5px';
+        noteDiv.style.color = '#485664';
+        noteDiv.style.borderTop = '1px dashed #D2C6B6';
+        noteDiv.style.paddingTop = '4px';
+        noteDiv.textContent = note || '';
+
+        tooltip.append(headerDiv, typeDiv, valDiv, noteDiv);
 
         const rect = svg.getBoundingClientRect();
         tooltip.style.left = (e.clientX - rect.left + 16) + 'px';
@@ -449,6 +600,20 @@ function initDashboardChart() {
 /* ==========================================================================
    5. Prompt 3: Proposal Submission Multi-Step Form
    ========================================================================== */
+const PROPOSAL_DRAFT_STORAGE_KEY = 'nlams_demo_proposal_draft_v1';
+const PROPOSAL_DRAFT_ID = 'NLAMS-DEMO-DRAFT-2026-001';
+
+function getSafeLocalStorage() {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function initProposalWizard() {
   const steps = [
     document.getElementById('step-panel-1'),
@@ -458,11 +623,38 @@ function initProposalWizard() {
   ];
 
   const stepNavItems = document.querySelectorAll('.step-item');
+  const wizardAlert = document.getElementById('proposal-wizard-alert');
+  const draftBanner = document.getElementById('proposal-draft-status');
   let currentStep = 1;
+
+  function showWizardAlert(message) {
+    if (!wizardAlert) return;
+    wizardAlert.textContent = message;
+    wizardAlert.style.display = 'block';
+  }
+
+  function clearWizardAlert() {
+    if (!wizardAlert) return;
+    wizardAlert.textContent = '';
+    wizardAlert.style.display = 'none';
+  }
+
+  function showDraftBanner(message) {
+    if (!draftBanner) return;
+    draftBanner.textContent = message;
+    draftBanner.style.display = 'block';
+  }
+
+  function clearDraftBanner() {
+    if (!draftBanner) return;
+    draftBanner.textContent = '';
+    draftBanner.style.display = 'none';
+  }
 
   function showStep(stepNum) {
     if (stepNum < 1 || stepNum > 4) return;
     currentStep = stepNum;
+    clearWizardAlert();
 
     // Update panels
     steps.forEach((panel, idx) => {
@@ -471,11 +663,13 @@ function initProposalWizard() {
       }
     });
 
-    // Update stepper header
+    // Update stepper header & ARIA state
     stepNavItems.forEach((btn, idx) => {
       const btnStep = idx + 1;
       btn.classList.remove('active', 'completed');
-      if (btnStep === currentStep) {
+      const isActive = btnStep === currentStep;
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      if (isActive) {
         btn.classList.add('active');
       } else if (btnStep < currentStep) {
         btn.classList.add('completed');
@@ -483,10 +677,110 @@ function initProposalWizard() {
     });
   }
 
-  // Stepper Header click navigation
+  function validateStep(stepNum) {
+    if (stepNum === 1) {
+      const projName = document.getElementById('prop-project-name');
+      const ministry = document.getElementById('prop-sponsoring-ministry');
+      const state = document.getElementById('prop-state');
+      const budget = document.getElementById('prop-budget');
+      const district = document.getElementById('prop-district');
+
+      if (projName && !projName.value.trim()) {
+        showWizardAlert('Step 1: Please enter the Project Name before proceeding.');
+        projName.focus();
+        return false;
+      }
+      if (ministry && !ministry.value) {
+        showWizardAlert('Step 1: Please select a Sponsoring Ministry before proceeding.');
+        ministry.focus();
+        return false;
+      }
+      if (state && !state.value) {
+        showWizardAlert('Step 1: Please select a State before proceeding.');
+        state.focus();
+        return false;
+      }
+      if (budget) {
+        const budgetVal = Number.parseFloat(budget.value);
+        if (!budget.value.trim() || Number.isNaN(budgetVal) || budgetVal <= 0) {
+          showWizardAlert('Step 1: Please enter a valid Estimated Budget greater than 0.');
+          budget.focus();
+          return false;
+        }
+      }
+      if (district && !district.value) {
+        showWizardAlert('Step 1: Please select a District (CALA Jurisdiction).');
+        district.focus();
+        return false;
+      }
+      return true;
+    }
+
+    if (stepNum === 2) {
+      const numericFields = [
+        { id: 'prop-agri-area', label: 'Agricultural Private Land' },
+        { id: 'prop-govt-area', label: 'Government / Revenue Land' },
+        { id: 'prop-forest-area', label: 'Forest Land' },
+        { id: 'prop-plots-count', label: 'Total Khasra / Survey Plots Affected' }
+      ];
+      for (const field of numericFields) {
+        const el = document.getElementById(field.id);
+        if (!el) continue;
+        const val = Number(el.value);
+        if (el.value.trim() === '' || Number.isNaN(val) || val < 0) {
+          showWizardAlert(`Step 2: ${field.label} must be 0 or greater.`);
+          el.focus();
+          return false;
+        }
+      }
+      return true;
+    }
+
+    if (stepNum === 3) {
+      const totalPafEl = document.getElementById('prop-paf-total');
+      const scstPafEl = document.getElementById('prop-scst-paf');
+      const totalPaf = totalPafEl ? Number(totalPafEl.value) : 0;
+      const scstPaf = scstPafEl ? Number(scstPafEl.value) : 0;
+
+      if (totalPafEl && (totalPafEl.value.trim() === '' || Number.isNaN(totalPaf) || totalPaf < 0)) {
+        showWizardAlert('Step 3: Total Project Affected Families (PAFs) must be 0 or greater.');
+        totalPafEl.focus();
+        return false;
+      }
+      if (scstPafEl && (scstPafEl.value.trim() === '' || Number.isNaN(scstPaf) || scstPaf < 0)) {
+        showWizardAlert('Step 3: SC / ST Affected Families must be 0 or greater.');
+        scstPafEl.focus();
+        return false;
+      }
+      if (totalPafEl && scstPafEl && scstPaf > totalPaf) {
+        showWizardAlert('Step 3: SC / ST Affected Families cannot exceed Total PAFs.');
+        scstPafEl.focus();
+        return false;
+      }
+      return true;
+    }
+
+    return true;
+  }
+
+  function handleStepNext(fromStep) {
+    if (!validateStep(fromStep)) return false;
+    showStep(fromStep + 1);
+    return true;
+  }
+
+  // Stepper Header click navigation (prevent skipping forward past invalid steps)
   stepNavItems.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
-      showStep(idx + 1);
+      const targetStep = idx + 1;
+      if (targetStep <= currentStep) {
+        showStep(targetStep);
+        return;
+      }
+      for (let s = currentStep; s < targetStep; s += 1) {
+        if (!validateStep(s)) return;
+      }
+      showStep(targetStep);
     });
   });
 
@@ -501,51 +795,144 @@ function initProposalWizard() {
   const btnPrev4 = document.getElementById('btn-step4-prev');
   const btnCancel = document.getElementById('btn-proposal-cancel');
 
-  if (btnNext1) btnNext1.addEventListener('click', () => {
-    const projName = document.getElementById('prop-project-name');
-    if (projName && !projName.value.trim()) {
-      alert('Please enter the Project Name before proceeding.');
-      projName.focus();
-      return;
-    }
-    showStep(2);
-  });
-
-  if (btnNext2) btnNext2.addEventListener('click', () => showStep(3));
-  if (btnNext3) btnNext3.addEventListener('click', () => showStep(4));
+  if (btnNext1) btnNext1.addEventListener('click', () => handleStepNext(1));
+  if (btnNext2) btnNext2.addEventListener('click', () => handleStepNext(2));
+  if (btnNext3) btnNext3.addEventListener('click', () => handleStepNext(3));
 
   if (btnPrev2) btnPrev2.addEventListener('click', () => showStep(1));
   if (btnPrev3) btnPrev3.addEventListener('click', () => showStep(2));
   if (btnPrev4) btnPrev4.addEventListener('click', () => showStep(3));
 
+  function serializeDraftFields() {
+    const fieldIds = [
+      'prop-project-name',
+      'prop-sponsoring-ministry',
+      'prop-state',
+      'prop-budget',
+      'prop-district',
+      'prop-public-purpose',
+      'prop-agri-area',
+      'prop-govt-area',
+      'prop-forest-area',
+      'prop-plots-count',
+      'prop-paf-total',
+      'prop-scst-paf',
+      'prop-rr-colony'
+    ];
+    const fields = {};
+    fieldIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) fields[id] = el.value;
+    });
+    const acqChecked = document.querySelector('input[name="acq-category"]:checked');
+    const urgencyChecked = document.querySelector('input[name="urgency-clause"]:checked');
+    if (acqChecked) fields.acqCategory = acqChecked.value;
+    if (urgencyChecked) fields.urgencyClause = urgencyChecked.value;
+
+    return {
+      draftId: PROPOSAL_DRAFT_ID,
+      isDemoMock: true,
+      savedAt: new Date().toISOString(),
+      currentStep,
+      fields
+    };
+  }
+
+  function restoreDraftFromStorage() {
+    const storage = getSafeLocalStorage();
+    if (!storage) return;
+    try {
+      const raw = storage.getItem(PROPOSAL_DRAFT_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.fields) return;
+      Object.entries(parsed.fields).forEach(([key, val]) => {
+        if (key === 'acqCategory') {
+          const radio = document.querySelector(`input[name="acq-category"][value="${val}"]`);
+          if (radio) radio.checked = true;
+        } else if (key === 'urgencyClause') {
+          const radio = document.querySelector(`input[name="urgency-clause"][value="${val}"]`);
+          if (radio) radio.checked = true;
+        } else {
+          const el = document.getElementById(key);
+          if (el) el.value = String(val);
+        }
+      });
+      showDraftBanner(`Local Demo Draft restored (${parsed.draftId || PROPOSAL_DRAFT_ID}) — browser mock storage only, file uploads not stored.`);
+    } catch {
+      storage.removeItem(PROPOSAL_DRAFT_STORAGE_KEY);
+    }
+  }
+
+  function clearStoredDraft() {
+    const storage = getSafeLocalStorage();
+    if (storage) {
+      storage.removeItem(PROPOSAL_DRAFT_STORAGE_KEY);
+    }
+    clearDraftBanner();
+  }
+
   if (btnCancel) {
     btnCancel.addEventListener('click', () => {
-      if (confirm('Are you sure you want to cancel? Any unsaved proposal data will be reset.')) {
+      if (confirm('Are you sure you want to cancel? Any unsaved proposal data and local demo draft will be reset.')) {
         if (form) form.reset();
+        clearStoredDraft();
         showStep(1);
       }
     });
   }
 
+  let demoProposalSequence = 1;
+
   if (form) {
+    form.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'TEXTAREA' || tag === 'BUTTON') return;
+      if (currentStep < 4) {
+        e.preventDefault();
+        handleStepNext(currentStep);
+      }
+    });
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (currentStep !== 4) return;
-      const refNo = 'PROP/2026/MHA/' + Math.floor(1000 + Math.random() * 9000);
-      alert(`Proposal Submitted Successfully!\n\nReference ID: ${refNo}\nStatutory Notice: Forwarded to Principal Secretary (Revenue) and CALA for Section 4 SIA verification.`);
-      showToastNotification(`New Proposal ${refNo} Registered.`);
+      if (currentStep < 4) {
+        handleStepNext(currentStep);
+        return;
+      }
+      for (let s = 1; s <= 3; s += 1) {
+        if (!validateStep(s)) {
+          showStep(s);
+          validateStep(s);
+          return;
+        }
+      }
+      const refNo = `NLAMS-DEMO-PROP-2026-${String(demoProposalSequence).padStart(3, '0')}`;
+      demoProposalSequence += 1;
+      clearStoredDraft();
+      alert(`Demo Proposal Recorded Locally (Mock Only)\n\nDemo Reference ID: ${refNo}\nPrototype Notice: Simulated submission only — not forwarded to any government authority.`);
+      showToastNotification(`Demo Proposal ${refNo} Recorded (Mock).`);
       showStep(1);
       form.reset();
     });
   }
 
-  // Save Draft button
+  // Save Local Demo Draft button
   const btnSaveDraft = document.getElementById('btn-proposal-draft');
   if (btnSaveDraft) {
     btnSaveDraft.addEventListener('click', () => {
-      showToastNotification('Draft proposal saved with temporary ID: DRAFT/2026/902');
+      const payload = serializeDraftFields();
+      const storage = getSafeLocalStorage();
+      if (storage) {
+        storage.setItem(PROPOSAL_DRAFT_STORAGE_KEY, JSON.stringify(payload));
+      }
+      showDraftBanner(`Local Demo Draft saved (${PROPOSAL_DRAFT_ID}) — stored in browser only, not submitted to any server.`);
+      showToastNotification(`Demo draft saved locally: ${PROPOSAL_DRAFT_ID}`);
     });
   }
+
+  restoreDraftFromStorage();
 }
 
 /* ==========================================================================
@@ -555,6 +942,10 @@ function initGISMapViewer() {
   const popupCard = document.getElementById('gis-parcel-popup');
   const popupClose = document.getElementById('popup-close-btn');
   const polygons = document.querySelectorAll('.parcel-polygon');
+
+  if (popupCard) {
+    popupCard.style.display = 'none';
+  }
 
   // Popup fields
   const pId = document.getElementById('pop-parcel-id');
@@ -608,51 +999,85 @@ function initGISMapViewer() {
       badgeClass: 'badge-green',
       area: '2.9 Hectares',
       khasra: '145/1A',
-      village: 'Navghar',
+      village: 'Navghar (Taluka: Vasai)',
       owner: 'Gram Panchayat Forest Land',
       amount: 'Inter-Departmental Transfer'
+    },
+    '413': {
+      status: 'Pending Survey & Hearing',
+      badgeClass: 'badge-saffron',
+      area: '2.2 Hectares',
+      khasra: '145/2',
+      village: 'Chinchoti (Taluka: Vasai)',
+      owner: 'Shri Prakash V. Bhoir (Demo)',
+      amount: '₹ 1,36,40,000 (Illustrative Estimate)'
     }
   };
 
-  polygons.forEach(poly => {
-    poly.addEventListener('click', (e) => {
-      const parcelId = poly.getAttribute('data-parcel-id');
-      const data = parcelDatabase[parcelId];
-      if (!data || !popupCard) return;
+  function selectParcel(parcelId) {
+    const data = parcelDatabase[parcelId];
+    if (!data || !popupCard) return false;
 
-      pId.textContent = `Parcel ID: ${parcelId}`;
+    let targetPoly = null;
+    polygons.forEach(p => {
+      if (p.getAttribute('data-parcel-id') === parcelId) {
+        targetPoly = p;
+      }
+      p.style.strokeWidth = '1.5';
+    });
+
+    if (pId) pId.textContent = `Parcel ID: ${parcelId}`;
+    if (pStatus) {
       pStatus.textContent = data.status;
-      pArea.textContent = data.area;
-      pKhasra.textContent = data.khasra;
-      pVillage.textContent = data.village;
-      pOwner.textContent = data.owner;
-      pAmount.textContent = data.amount;
+      pStatus.className = `popup-status-badge ${data.badgeClass || 'badge-green'}`;
+    }
+    if (pArea) pArea.textContent = data.area;
+    if (pKhasra) pKhasra.textContent = data.khasra;
+    if (pVillage) pVillage.textContent = data.village;
+    if (pOwner) pOwner.textContent = data.owner;
+    if (pAmount) pAmount.textContent = data.amount;
 
-      // Position popup near clicked element or fixed coordinate
-      const rect = poly.getBoundingClientRect();
-      const parentRect = document.querySelector('.gis-viewport-wrapper').getBoundingClientRect();
+    const wrapper = document.querySelector('.gis-viewport-wrapper');
+    if (targetPoly && wrapper) {
+      const rect = targetPoly.getBoundingClientRect();
+      const parentRect = wrapper.getBoundingClientRect();
+      if (parentRect.width > 0 && rect.width > 0) {
+        let leftPos = rect.left - parentRect.left + 20;
+        let topPos = rect.top - parentRect.top - 10;
+        if (leftPos + 300 > parentRect.width) leftPos = Math.max(12, parentRect.width - 310);
+        if (topPos + 260 > parentRect.height) topPos = Math.max(12, parentRect.height - 270);
+        if (topPos < 10) topPos = 20;
+        popupCard.style.left = leftPos + 'px';
+        popupCard.style.top = topPos + 'px';
+      } else {
+        popupCard.style.left = '24px';
+        popupCard.style.top = '24px';
+      }
+      targetPoly.style.strokeWidth = '3.5';
+    }
 
-      let leftPos = rect.left - parentRect.left + 20;
-      let topPos = rect.top - parentRect.top - 10;
+    popupCard.style.display = 'block';
+    return true;
+  }
 
-      // Keep within bounds
-      if (leftPos + 290 > parentRect.width) leftPos = parentRect.width - 300;
-      if (topPos + 260 > parentRect.height) topPos = parentRect.height - 270;
-      if (topPos < 10) topPos = 20;
-
-      popupCard.style.left = leftPos + 'px';
-      popupCard.style.top = topPos + 'px';
-      popupCard.style.display = 'block';
-
-      // Highlight active polygon
-      polygons.forEach(p => p.style.strokeWidth = '1.5');
-      poly.style.strokeWidth = '3.5';
+  polygons.forEach(poly => {
+    poly.addEventListener('click', () => {
+      const parcelId = poly.getAttribute('data-parcel-id');
+      selectParcel(parcelId);
+    });
+    poly.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const parcelId = poly.getAttribute('data-parcel-id');
+        selectParcel(parcelId);
+      }
     });
   });
 
   if (popupClose) {
     popupClose.addEventListener('click', () => {
       if (popupCard) popupCard.style.display = 'none';
+      polygons.forEach(p => p.style.strokeWidth = '1.5');
     });
   }
 
@@ -662,12 +1087,23 @@ function initGISMapViewer() {
   const toggleHighway = document.getElementById('toggle-highway');
   const toggleLabels = document.getElementById('toggle-labels');
 
-  if (toggleAcquired) {
-    toggleAcquired.addEventListener('change', (e) => {
-      document.querySelectorAll('.parcel-polygon.acquired').forEach(p => {
-        p.style.display = e.target.checked ? 'block' : 'none';
-      });
+  function syncParcelVisibility() {
+    const showAcquired = toggleAcquired ? toggleAcquired.checked : true;
+    const showLabels = toggleLabels ? toggleLabels.checked : true;
+
+    document.querySelectorAll('.parcel-polygon.acquired').forEach(p => {
+      p.style.display = showAcquired ? 'block' : 'none';
     });
+
+    document.querySelectorAll('.parcel-text').forEach(t => {
+      const status = t.getAttribute('data-parcel-status');
+      const hiddenByAcquired = status === 'acquired' && !showAcquired;
+      t.style.display = (showLabels && !hiddenByAcquired) ? 'block' : 'none';
+    });
+  }
+
+  if (toggleAcquired) {
+    toggleAcquired.addEventListener('change', syncParcelVisibility);
   }
 
   if (toggleVillages) {
@@ -685,10 +1121,215 @@ function initGISMapViewer() {
   }
 
   if (toggleLabels) {
-    toggleLabels.addEventListener('change', (e) => {
-      document.querySelectorAll('.parcel-text').forEach(t => {
-        t.style.display = e.target.checked ? 'block' : 'none';
-      });
+    toggleLabels.addEventListener('change', syncParcelVisibility);
+  }
+
+  return selectParcel;
+}
+
+/* ==========================================================================
+   6B. Land Records Search, Village Filter, CSV Export & View GIS Jumps
+   ========================================================================== */
+function sanitizeCsvCell(value) {
+  const str = String(value ?? '').replace(/\r?\n/g, ' ').trim();
+  const safe = /^[\s]*[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function buildRecordsCsv(rows) {
+  const headers = [
+    'Parcel ID',
+    'Khasra / Plot No',
+    'Village & Taluka',
+    'Landowner (RoR - Fictitious)',
+    'Total Area',
+    'Statutory Status (Demo)',
+    'Compensation / Status (Mock)'
+  ];
+  const lines = [headers.map(sanitizeCsvCell).join(',')];
+  rows.forEach((cells) => {
+    lines.push(cells.slice(0, 7).map(sanitizeCsvCell).join(','));
+  });
+  return lines.join('\r\n');
+}
+
+function triggerFileDownload(filename, content, mimeType) {
+  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    if (typeof link.click === 'function') link.click();
+    link.remove();
+    if (typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(url);
+    }
+  }
+}
+
+function initLandRecords(activateView, selectParcel) {
+  const searchInput = document.getElementById('records-search-input');
+  const villageSelect = document.getElementById('records-village-filter');
+  const exportBtn = document.getElementById('btn-export-records-csv');
+  const tbody = document.getElementById('records-table-body');
+  const statusEl = document.getElementById('records-filter-status');
+  const emptyRow = document.getElementById('records-empty-row');
+
+  if (!tbody) return;
+
+  const dataRows = Array.from(tbody.querySelectorAll('tr[data-parcel-id]'));
+
+  function filterRecords() {
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const selectedVillage = villageSelect ? villageSelect.value : 'all';
+    let visibleCount = 0;
+
+    dataRows.forEach((row) => {
+      const rowVillage = row.getAttribute('data-village') || '';
+      const rowText = (row.textContent || '').toLowerCase();
+      const matchesVillage = selectedVillage === 'all' || rowVillage === selectedVillage;
+      const matchesQuery = !query || rowText.includes(query);
+      const isVisible = matchesVillage && matchesQuery;
+      row.style.display = isVisible ? '' : 'none';
+      if (isVisible) visibleCount += 1;
+    });
+
+    if (emptyRow) {
+      emptyRow.style.display = visibleCount === 0 ? '' : 'none';
+    }
+    if (statusEl) {
+      statusEl.textContent = `Showing ${visibleCount} of ${dataRows.length} demo records`;
+    }
+    return visibleCount;
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', filterRecords);
+  }
+  if (villageSelect) {
+    villageSelect.addEventListener('change', filterRecords);
+  }
+
+  if (exportBtn) {
+    exportBtn.addEventListener('click', () => {
+      const visibleRows = dataRows
+        .filter((row) => row.style.display !== 'none')
+        .map((row) => Array.from(row.querySelectorAll('td')).map((td) => td.textContent || ''));
+
+      if (visibleRows.length === 0) {
+        showToastNotification('No matching demo records to export.');
+        return;
+      }
+
+      const csv = buildRecordsCsv(visibleRows);
+      triggerFileDownload('nlams-demo-land-records.csv', csv, 'text/csv;charset=utf-8;');
+      showToastNotification(`Exported ${visibleRows.length} demo land record(s) to CSV (Mock Data).`);
+    });
+  }
+
+  const viewGisLinks = document.querySelectorAll('.view-gis-link[data-parcel-id]');
+  viewGisLinks.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const parcelId = link.getAttribute('data-parcel-id');
+      if (typeof activateView === 'function') {
+        activateView('view-gis', { updateHash: true, parcelId });
+      }
+      if (typeof selectParcel === 'function' && parcelId) {
+        selectParcel(parcelId);
+      }
+    });
+  });
+
+  filterRecords();
+}
+
+/* ==========================================================================
+   6C. Reports Printable / Downloadable Prototype Demo Actions
+   ========================================================================== */
+const DEMO_REPORTS = {
+  'gazette-492': {
+    id: 'gazette-492',
+    title: 'Sample E-Gazette Notification No. DEMO-492/2026 (Mock)',
+    meta: 'Fictitious Prototype Sample • 26 Sep 2026 • Western Dedicated Freight Corridor (Demo)',
+    body: 'Illustrative placeholder summary for a Section 23 award notice covering demo parcels P-409A through P-413 in Navghar and Chinchoti (Taluka Vasai). Figures and dates are synthetic mock values for workflow demonstration only.',
+    disclaimer: 'STUDENT PROTOTYPE NOTICE: Fictitious sample report only — NOT an official Government of India Gazette notification or legal document.'
+  },
+  'sia-eval-demo': {
+    id: 'sia-eval-demo',
+    title: 'Sample SIA Evaluation Report (Fictitious Mock Entry)',
+    meta: 'Fictitious Demo Attribution (Not an actual TISS report) • 18 Sep 2026 • NH-48 Demo Corridor',
+    body: 'Illustrative placeholder for an Independent Expert Group Social Impact Assessment summary on simulated NH-48 widening parcels. Included solely to demonstrate document preview and print/download actions.',
+    disclaimer: 'STUDENT PROTOTYPE NOTICE: Fictitious mock placeholder only — NOT an actual institutional report from TISS or any government agency.'
+  }
+};
+
+function initReportsDemo() {
+  const buttons = document.querySelectorAll('.report-demo-btn[data-report-id]');
+  const panel = document.getElementById('report-preview-panel');
+  const titleEl = document.getElementById('report-preview-title');
+  const metaEl = document.getElementById('report-preview-meta');
+  const bodyEl = document.getElementById('report-preview-body');
+  const disclaimerEl = document.getElementById('report-preview-disclaimer');
+  const printBtn = document.getElementById('btn-report-print');
+  const downloadBtn = document.getElementById('btn-report-download');
+  const closeBtn = document.getElementById('btn-report-close');
+
+  let activeReport = null;
+
+  function openReportPreview(reportId) {
+    const report = DEMO_REPORTS[reportId];
+    if (!report || !panel) return;
+    activeReport = report;
+    if (titleEl) titleEl.textContent = report.title;
+    if (metaEl) metaEl.textContent = report.meta;
+    if (bodyEl) bodyEl.textContent = report.body;
+    if (disclaimerEl) disclaimerEl.textContent = report.disclaimer;
+    panel.style.display = 'block';
+    showToastNotification(`Opened prototype report preview: ${report.title}`);
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openReportPreview(btn.getAttribute('data-report-id'));
+    });
+  });
+
+  if (printBtn) {
+    printBtn.addEventListener('click', () => {
+      if (!activeReport) return;
+      if (typeof window !== 'undefined' && typeof window.print === 'function') {
+        window.print();
+      }
+      showToastNotification('Prepared prototype report for printing / Save as PDF.');
+    });
+  }
+
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', () => {
+      if (!activeReport) return;
+      const textContent = [
+        'NLAMS STUDENT PROTOTYPE (SIH26016 — Team SingularityX)',
+        '====================================================',
+        activeReport.title,
+        activeReport.meta,
+        '',
+        activeReport.body,
+        '',
+        activeReport.disclaimer
+      ].join('\r\n');
+      triggerFileDownload(`nlams-demo-report-${activeReport.id}.txt`, textContent, 'text/plain;charset=utf-8;');
+      showToastNotification(`Downloaded prototype report summary: nlams-demo-report-${activeReport.id}.txt`);
+    });
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      if (panel) panel.style.display = 'none';
+      activeReport = null;
     });
   }
 }

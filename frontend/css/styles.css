@@ -1561,6 +1561,11 @@ input:checked + .slider:before { transform: translateX(15px); }
   filter: brightness(0.92);
   stroke-width: 3;
 }
+.parcel-polygon:focus-visible {
+  outline: 3px solid var(--brand-indigo);
+  outline-offset: 2px;
+  stroke-width: 3.5;
+}
 
 .parcel-polygon.acquired {
   fill: rgba(94, 131, 104, 0.42);
@@ -1605,9 +1610,10 @@ input:checked + .slider:before { transform: translateX(15px); }
 
 /* Tactile Parcel Details Popup Card */
 .gis-popup-card {
+  display: none;
   position: absolute;
-  top: 140px;
-  left: 310px;
+  top: 24px;
+  left: 24px;
   width: 300px;
   background: var(--card-paper);
   border: 1.5px solid var(--brand-forest);
@@ -1677,9 +1683,6 @@ input:checked + .slider:before { transform: translateX(15px); }
   border-radius: var(--radius-pill);
   font-size: 11px;
   font-weight: 700;
-  background: var(--accent-sage-wash);
-  color: var(--brand-forest);
-  border: 1px solid var(--accent-sage-light);
 }
 
 /* --------------------------------------------------------------------------
@@ -1932,5 +1935,90 @@ input:checked + .slider:before { transform: translateX(15px); }
   }
   .main-content {
     padding: 18px;
+  }
+  .gis-viewport-wrapper {
+    height: auto;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+  }
+  .gis-svg-overlay {
+    position: relative;
+    height: 320px;
+  }
+  .gis-control-panel,
+  .gis-popup-card,
+  .gis-coords-badge,
+  .gis-scale-bar {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+  }
+  .gis-coords-badge {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+/* Wizard inline alerts & draft notice */
+.wizard-alert {
+  background: var(--status-stay-bg);
+  color: var(--status-stay);
+  border: 1px solid rgba(184, 58, 58, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wizard-draft-banner {
+  background: var(--accent-ochre-wash);
+  color: var(--accent-ochre-dark);
+  border: 1px solid var(--accent-ochre);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Printable prototype report preview */
+.report-preview-panel {
+  background: var(--canvas-ivory);
+  border: 1.5px solid var(--border-deckle-dark);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+
+.report-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.report-preview-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media print {
+  .gov-top-bar,
+  .site-header,
+  .gazette-ticker-bar,
+  .app-sidebar,
+  .breadcrumb-container,
+  .site-footer,
+  .report-preview-actions,
+  .report-demo-btn {
+    display: none !important;
+  }
+  .main-content {
+    padding: 0;
   }
 }

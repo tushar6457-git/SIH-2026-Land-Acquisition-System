@@ -1,3 +1,4 @@
+const config = require('../config/env');
 const AppError = require('../utils/AppError');
 
 function apiNotFoundHandler(req, res, next) {
@@ -21,7 +22,7 @@ function errorHandler(err, req, res, next) {
 
   if (statusCode >= 500) {
     console.error(`[ERROR] ${req.method} ${req.originalUrl}:`, err);
-    if (process.env.NODE_ENV === 'production') {
+    if (config.nodeEnv === 'production') {
       message = 'Internal server error';
     }
   }
