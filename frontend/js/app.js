@@ -16,6 +16,19 @@ document.addEventListener('DOMContentLoaded', () => {
   initHashRouting(activateView, selectParcel);
   initRolePickerModal(applyDemoRole);
   updateCurrentTimestamp();
+  if (typeof setInterval === 'function') {
+    setInterval(updateCurrentTimestamp, 1000);
+  }
+  if (typeof window !== 'undefined') {
+    window.NLAMS_APP = {
+      activateView,
+      selectParcel,
+      updateParcelData: selectParcel && selectParcel.updateParcelData,
+      resetParcelData: selectParcel && selectParcel.resetParcelData,
+      showToastNotification,
+      toggleLanguage
+    };
+  }
 });
 
 /* ==========================================================================
@@ -80,10 +93,23 @@ function initAccessibility() {
 }
 
 function toggleLanguage(lang) {
+  const safeLang = lang === 'hi' ? 'hi' : 'en';
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.lang = safeLang;
+    if (typeof document.documentElement.setAttribute === 'function') {
+      document.documentElement.setAttribute('lang', safeLang);
+    }
+  }
   const elements = document.querySelectorAll('[data-en][data-hi]');
   elements.forEach(el => {
-    el.textContent = lang === 'hi' ? el.getAttribute('data-hi') : el.getAttribute('data-en');
+    el.textContent = safeLang === 'hi' ? el.getAttribute('data-hi') : el.getAttribute('data-en');
   });
+  if (typeof window !== 'undefined') {
+    window.NLAMS_CURRENT_LANG = safeLang;
+    if (typeof window.CustomEvent === 'function' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new window.CustomEvent('nlams:langchange', { detail: { lang: safeLang } }));
+    }
+  }
 }
 
 function updateCurrentTimestamp() {
@@ -132,12 +158,12 @@ function initNavigation() {
   const pageMainTitle = document.getElementById('page-main-title');
 
   const titlesMap = {
-    'view-dashboard': { title: 'Executive Overview Dashboard', crumb: 'Dashboard' },
-    'view-proposals': { title: 'Land Acquisition Proposals (RFCTLARR 2013)', crumb: 'Proposals' },
-    'view-gis': { title: 'GIS Spatial Tracking & Cadastral Cadastre', crumb: 'GIS Map' },
-    'view-records': { title: 'Digital Land Records (RoR & Khasra Registry)', crumb: 'Land Records' },
-    'view-rr': { title: 'Rehabilitation & Resettlement (R&R) Monitoring', crumb: 'R&R Tracking' },
-    'view-reports': { title: 'Statutory Reports & Gazette Notifications', crumb: 'Reports' }
+    'view-dashboard': { en: { title: 'Executive Overview Dashboard', crumb: 'Dashboard' }, hi: { title: 'कार्यकारी डैशबोर्ड', crumb: 'डैशबोर्ड' } },
+    'view-proposals': { en: { title: 'Land Acquisition Proposals (RFCTLARR 2013)', crumb: 'Proposals' }, hi: { title: 'भूमि अधिग्रहण प्रस्ताव (RFCTLARR 2013)', crumb: 'प्रस्ताव' } },
+    'view-gis': { en: { title: 'GIS Spatial Tracking & Cadastral Cadastre', crumb: 'GIS Map' }, hi: { title: 'जीआईएस स्थानिक मानचित्र', crumb: 'जीआईएस मानचित्र' } },
+    'view-records': { en: { title: 'Digital Land Records (RoR & Khasra Registry)', crumb: 'Land Records' }, hi: { title: 'डिजिटल भू-अभिलेख एवं मुआवज़ा', crumb: 'भू-अभिलेख' } },
+    'view-rr': { en: { title: 'Rehabilitation & Resettlement (R&R) Monitoring', crumb: 'R&R Tracking' }, hi: { title: 'पुनर्वास एवं पुनर्स्थापन (R&R) ट्रैकिंग', crumb: 'पुनर्वास ट्रैकिंग' } },
+    'view-reports': { en: { title: 'Statutory Reports & Gazette Notifications', crumb: 'Reports' }, hi: { title: 'रिपोर्ट्स, सत्यापन एवं ऑडिट', crumb: 'रिपोर्ट्स एवं गजट' } }
   };
 
   function activateView(targetId, options = {}) {
@@ -151,8 +177,10 @@ function initNavigation() {
       v.classList.toggle('active', v.id === targetId);
     });
 
-    if (pageMainTitle) pageMainTitle.textContent = titlesMap[targetId].title;
-    if (breadcrumbCurrent) breadcrumbCurrent.textContent = titlesMap[targetId].crumb;
+    const activeLang = (typeof window !== 'undefined' && window.NLAMS_CURRENT_LANG === 'hi') ? 'hi' : 'en';
+    const localized = titlesMap[targetId][activeLang];
+    if (pageMainTitle) pageMainTitle.textContent = localized.title;
+    if (breadcrumbCurrent) breadcrumbCurrent.textContent = localized.crumb;
 
     if (options.updateHash !== false && VIEW_TO_HASH[targetId] && typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
       const nextHash = options.parcelId && targetId === 'view-gis'
@@ -908,6 +936,16 @@ function initProposalWizard() {
           return;
         }
       }
+      if (typeof window !== 'undefined' && typeof window.NLAMS_PROPOSAL_DB_SUBMIT === 'function') {
+        window.NLAMS_PROPOSAL_DB_SUBMIT().then((saved) => {
+          if (saved) {
+            clearStoredDraft();
+            showStep(1);
+            form.reset();
+          }
+        });
+        return;
+      }
       const refNo = `NLAMS-DEMO-PROP-2026-${String(demoProposalSequence).padStart(3, '0')}`;
       demoProposalSequence += 1;
       clearStoredDraft();
@@ -956,8 +994,8 @@ function initGISMapViewer() {
   const pOwner = document.getElementById('pop-owner');
   const pAmount = document.getElementById('pop-amount');
 
-  // Parcel mock database
-  const parcelDatabase = {
+  // Parcel default mock database (overridden dynamically when authenticated DB mode loads)
+  const defaultParcelDatabase = {
     '409A': {
       status: 'Compensation Paid',
       badgeClass: 'badge-green',
@@ -1013,6 +1051,16 @@ function initGISMapViewer() {
       amount: '₹ 1,36,40,000 (Illustrative Estimate)'
     }
   };
+  let parcelDatabase = { ...defaultParcelDatabase };
+
+  function updateParcelData(liveMap) {
+    if (!liveMap || typeof liveMap !== 'object') return;
+    parcelDatabase = { ...defaultParcelDatabase, ...liveMap };
+  }
+
+  function resetParcelData() {
+    parcelDatabase = { ...defaultParcelDatabase };
+  }
 
   function selectParcel(parcelId) {
     const data = parcelDatabase[parcelId];
@@ -1042,11 +1090,9 @@ function initGISMapViewer() {
       const rect = targetPoly.getBoundingClientRect();
       const parentRect = wrapper.getBoundingClientRect();
       if (parentRect.width > 0 && rect.width > 0) {
-        let leftPos = rect.left - parentRect.left + 20;
-        let topPos = rect.top - parentRect.top - 10;
-        if (leftPos + 300 > parentRect.width) leftPos = Math.max(12, parentRect.width - 310);
-        if (topPos + 260 > parentRect.height) topPos = Math.max(12, parentRect.height - 270);
-        if (topPos < 10) topPos = 20;
+        // Dock popup cleanly along the empty left edge on desktop so parcels stay clickable
+        const leftPos = 14;
+        const topPos = parentRect.width >= 900 ? 14 : Math.max(12, Math.min(20, parentRect.height - 260));
         popupCard.style.left = leftPos + 'px';
         popupCard.style.top = topPos + 'px';
       } else {
@@ -1124,6 +1170,8 @@ function initGISMapViewer() {
     toggleLabels.addEventListener('change', syncParcelVisibility);
   }
 
+  selectParcel.updateParcelData = updateParcelData;
+  selectParcel.resetParcelData = resetParcelData;
   return selectParcel;
 }
 
@@ -1358,6 +1406,13 @@ function initRolePickerModal(applyDemoRole) {
   if (closeBtn) {
     closeBtn.addEventListener('click', closeModal);
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('active')) {
+      closeModal();
+      if (openBtn && typeof openBtn.focus === 'function') openBtn.focus();
+    }
+  });
 
   modal.addEventListener('click', (e) => {
     if (e.target === modal) {

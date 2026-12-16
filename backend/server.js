@@ -1,5 +1,6 @@
 const config = require('./src/config/env');
 const app = require('./src/app');
+const { closePool } = require('./src/db/pool');
 
 const server = app.listen(config.port, () => {
   console.log(
@@ -10,11 +11,19 @@ const server = app.listen(config.port, () => {
   );
 });
 
+let shuttingDown = false;
 function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
   console.log(`\nReceived ${signal}. Shutting down server gracefully...`);
-  server.close((err) => {
+  server.close(async (err) => {
+    try {
+      await closePool();
+    } catch (poolErr) {
+      console.error('Error closing PostgreSQL pool:', poolErr.code || poolErr.message);
+    }
     if (err) {
-      console.error('Error during server shutdown:', err);
+      console.error('Error during server shutdown:', err.message);
       process.exit(1);
     }
     process.exit(0);

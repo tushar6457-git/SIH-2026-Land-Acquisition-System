@@ -1,9 +1,11 @@
 # NLAMS Project Handoff — Dedicated AI Assistant Context
 
-**Last checked:** 14 December 2026
+**Last checked:** 16 December 2026 (see [PROJECT_STATE.md](PROJECT_STATE.md) for current MVP status; sections 3–11 below retain historical 14 Dec 2026 snapshot notes)
 **Project:** National Land Acquisition & Management System (NLAMS) — SIH26016
 **Team:** SingularityX
 **GitHub:** https://github.com/tushar6457-git/SIH-2026-Land-Acquisition-System
+
+> **16 December 2026 Final Verification Sync:** Live Chrome verification of `http://localhost:3000/` completed signed in as `demo_admin` (`SYSTEM_ADMIN`): `0` app JS errors, `0` failed API requests (`65` requests; `/api/v1/*` = `200`), all 6 live views clean (`3` proposals, `10` parcels, `4` assessments, `2` payments, `6` families, `3` field visits, `0` demo docs, `7` demo users; SHA-256 chain `VALID` across `54` events). Reproduced and fixed `body.high-contrast` collisions, `A-`/`A`/`A+` `px`→`rem` scaling (verified live in Chrome; `--base-font-size: 14px` restored post-pass), GIS `Cartographic Layers` occlusion of Parcel `411`, GIS popup blocking Parcel `413`, INR formatting, ticker/footer labels, `Met` deadline display, single-line pill buttons, and mobile GIS height (`375×812`, `0` horizontal overflow). **26/26** unit/D6/UI-workspace tests and **1/1** PostgreSQL 19 integration suite pass; valid PDF & PNG upload/download round-trips verified. Remaining manual/blocked items: signed-out Sign-In modal check in Chrome (session preserved), 3rd Chrome reload for the final inline-favicon / `--base-font-size: 14px` polish, PostGIS on Linux Mint (`D2`), and statutory rules (`D4`). Historical snapshot follows below.
 
 > Use this document as the starting context for an AI assistant dedicated only to this project. It records the known project state and prior work. It is not permission to modify code, merge branches, install software, or push commits without the user's approval.
 

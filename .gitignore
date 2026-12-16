@@ -233,3 +233,13 @@ generated/
 tmp/
 *.tmp
 coverage/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Backend environment secrets
+backend/.env
+backend/.env.*
+!backend/.env.example

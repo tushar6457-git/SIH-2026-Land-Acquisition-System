@@ -6,6 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>NLAMS — Student Prototype (SIH26016 | Team SingularityX)</title>
   <meta name="description" content="Student prototype for SIH26016 (Team SingularityX) demonstrating land acquisition workflows under the RFCTLARR Act 2013. All data is fictitious.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231C2B39'/%3E%3Ctext x='16' y='21' font-family='serif' font-size='14' font-weight='bold' text-anchor='middle' fill='%23FFFFFF'%3ENL%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,7 +67,7 @@
 
     <div class="header-actions">
       <!-- Demo Role Selector -->
-      <div class="role-simulator" title="Switch demo role to preview labels">
+      <div class="role-simulator mock-only-control" title="Switch demo role to preview labels">
         <label for="role-simulator-select" class="role-label" data-en="Demo Role:" data-hi="डेमो भूमिका:">Demo Role:</label>
         <select id="role-simulator-select" class="role-select" aria-label="Select Demo Role">
           <option value="central" selected>Demo Central User</option>
@@ -84,8 +85,17 @@
         </div>
       </div>
 
+      <!-- Database / Auth Status & Login Button -->
+      <span id="db-mode-badge" class="metric-badge badge-saffron" data-en="Mock Preview" data-hi="नमूना पूर्वावलोकन">Mock Preview</span>
+      <button type="button" id="btn-open-auth-modal" class="header-login-btn" aria-label="Sign in to database-backed MVP">
+        <span data-en="Sign In" data-hi="लॉग इन करें">Sign In</span>
+      </button>
+      <button type="button" id="btn-auth-logout" class="header-login-btn" style="display:none;" aria-label="Sign out">
+        <span data-en="Sign Out" data-hi="लॉग आउट">Sign Out</span>
+      </button>
+
       <!-- Demo Role Picker Modal Button -->
-      <button id="btn-open-role-modal" class="header-login-btn" aria-label="Open Demo Role Picker">
+      <button type="button" id="btn-open-role-modal" class="header-login-btn mock-only-control" aria-label="Open Demo Role Picker">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
         <span data-en="Switch Demo Role" data-hi="डेमो भूमिका बदलें">Switch Demo Role</span>
       </button>
@@ -94,7 +104,7 @@
 
   <!-- Sample Alert Ticker -->
   <div class="gazette-ticker-bar" role="status">
-    <span class="ticker-badge" data-en="Mock Notice" data-hi="नमूना सूचना">Mock Notice</span>
+    <span class="ticker-badge" id="live-ticker-badge" data-en="Mock Notice" data-hi="नमूना सूचना">Mock Notice</span>
     <span class="ticker-content" id="live-ticker-text">
       Fictitious sample alert: Preliminary Notification under Section 11(1) of RFCTLARR Act 2013 previewed for Thane-Palghar Industrial Corridor demo parcels (P-409A to 413).
     </span>
@@ -188,7 +198,7 @@
       <div class="sidebar-footer">
         <div class="status-row">
           <span class="status-indicator-dot"></span>
-          <span style="font-weight:700; color:#E2E8F0;">Demo Mode (Mock Data)</span>
+          <span id="sidebar-mode-label" style="font-weight:700; color:#E2E8F0;">Demo Mode (Mock Data)</span>
         </div>
         <div>SIH26016 — Student Prototype</div>
         <div>Team SingularityX</div>
@@ -227,7 +237,9 @@
            VIEW 1: Executive Dashboard (Prompt 2)
            ==================================================================== -->
       <section id="view-dashboard" class="view-panel active">
-        <!-- Top Row: 4 Metric Summary Cards with Hand-Drawn Vector Art & Watercolor Textures -->
+        <div id="live-dashboard-mount" class="live-mvp-mount"></div>
+        <!-- Top Row: 4 Metric Summary Cards with Hand-Drawn Vector Art & Watercolor Textures (Offline Mock Preview) -->
+        <div class="mock-only-section">
         <div class="metrics-grid">
           <!-- Card 1: Total Area Notified -->
           <div class="metric-card">
@@ -492,12 +504,14 @@
             </div>
           </div>
         </div>
+        </div>
       </section>
 
       <!-- ====================================================================
            VIEW 2: Proposal Submission Workflow (Prompt 3)
            ==================================================================== -->
       <section id="view-proposals" class="view-panel">
+        <div id="live-proposals-mount" class="live-mvp-mount"></div>
         <!-- Horizontal Stepper (Prompt 3) -->
         <div class="stepper-container">
           <div class="stepper-nav" role="tablist">
@@ -808,12 +822,13 @@
       <section id="view-gis" class="view-panel">
         <div class="page-title-row" style="margin-bottom: 16px;">
           <div>
-            <h2 style="font-family:var(--font-serif); font-size:22px; font-weight:700; color:var(--brand-indigo);">
+            <h2 style="font-family:var(--font-serif); font-size:22px; font-weight:700; color:var(--brand-indigo);" data-en="Cadastral Spatial Tracking & Alignment Overlay" data-hi="भू-संदर्भित स्थानिक ट्रैकिंग मानचित्र">
               Cadastral Spatial Tracking & Alignment Overlay
             </h2>
-            <p style="font-size:13px; color:var(--text-secondary); margin-top:3px;">
+            <p style="font-size:13px; color:var(--text-secondary); margin-top:3px;" data-en="Georeferenced cadastral layer showing NH-48 Express corridor alignment cutting through Village Navghar and Chinchoti parcels. Click any parcel to inspect compensation records. GeoJSON/JSONB fallback (NOT PostGIS)." data-hi="नवघर और चिंचोटी गांवों के भूखंडों को दर्शाने वाली मानचित्र परत। GeoJSON/JSONB फ़ॉलबैक (PostGIS नहीं)।">
               Georeferenced cadastral layer showing NH-48 Express corridor alignment cutting through Village Navghar and Chinchoti parcels. Click any parcel to inspect compensation records.
             </p>
+            <div id="live-gis-status-bar" class="live-inline-note" style="margin-top:6px;"></div>
           </div>
         </div>
 
@@ -1011,12 +1026,14 @@
             <span>1:50,000</span>
           </div>
         </div>
+        <div id="live-gis-extra-parcels" class="live-mvp-mount" style="margin-top:16px;"></div>
       </section>
 
       <!-- ====================================================================
            VIEW 4: Land Records (RoR & Khasra Registry - Ancestral Ledger)
            ==================================================================== -->
       <section id="view-records" class="view-panel">
+        <div class="mock-only-section">
         <div class="table-filter-bar">
           <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
             <input type="text" id="records-search-input" class="gov-input" aria-label="Search Land Records by Parcel ID, Khasra No, or Landowner" placeholder="Search by Parcel, Khasra No / Landowner..." style="width:280px;">
@@ -1033,6 +1050,7 @@
             </button>
           </div>
         </div>
+        <div class="table-scroll-wrap">
         <table class="gov-table" aria-label="Digital Land Records Table">
           <thead>
             <tr>
@@ -1112,13 +1130,16 @@
             </tr>
           </tbody>
         </table>
+        </div>
+        </div>
+        <div id="live-records-compensation-mount" class="live-mvp-mount" style="margin-top:20px;"></div>
       </section>
 
       <!-- ====================================================================
            VIEW 5: R&R Tracking (Empathetic Storytelling & Family Welfare)
            ==================================================================== -->
       <section id="view-rr" class="view-panel">
-        <div class="gov-card">
+        <div class="gov-card mock-only-section">
           <div class="gov-card-header">
             <h2 class="card-title">R&amp;R Tracking Preview (Illustrative Mock Data — Statutory Review Pending)</h2>
             <span class="metric-badge badge-green">41,290 PAFs (Mock Sample)</span>
@@ -1156,7 +1177,7 @@
                 <span>🌱</span>
                 <span>Illustrative Rehabilitation Case Studies (Fictitious Mock Data)</span>
               </h3>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+              <div class="rr-stories-grid">
                 <!-- Story Card 1 -->
                 <div style="background:var(--canvas-ivory); border:1px solid var(--border-deckle); border-radius:var(--radius-md); padding:16px 18px; box-shadow:var(--shadow-paper-xs);">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -1188,13 +1209,15 @@
             </div>
           </div>
         </div>
+        <div id="live-rr-mount" class="live-mvp-mount" style="margin-top:20px;"></div>
       </section>
 
       <!-- ====================================================================
            VIEW 6: Reports & Gazette
            ==================================================================== -->
       <section id="view-reports" class="view-panel">
-        <div class="gov-card">
+        <div id="live-operations-mount" class="live-mvp-mount"></div>
+        <div class="gov-card mock-only-section" style="margin-top:18px;">
           <div class="gov-card-header">
             <h2 class="card-title">Reports &amp; Gazette Notifications (Fictitious Mock Samples)</h2>
           </div>
@@ -1299,9 +1322,9 @@
         <div class="footer-col-title">Current Stack</div>
         <ul class="footer-links">
           <li><a href="#dashboard">Vanilla HTML / CSS / JS</a></li>
-          <li><a href="#dashboard">Node.js &amp; Express API</a></li>
-          <li><a href="#dashboard">PostgreSQL / PostGIS (Planned)</a></li>
-          <li><a href="#dashboard">Authentication &amp; RBAC (Planned)</a></li>
+          <li><a href="#dashboard">Node.js &amp; Express 5 API</a></li>
+          <li><a href="#dashboard">PostgreSQL 19 (GeoJSON Fallback)</a></li>
+          <li><a href="#dashboard">Session Auth &amp; 7-Role RBAC</a></li>
         </ul>
       </div>
       <div>
@@ -1309,7 +1332,7 @@
         <ul class="footer-links">
           <li><a href="#dashboard">Student Prototype (SIH26016)</a></li>
           <li><a href="#dashboard">Fictitious Sample Data Only</a></li>
-          <li><a href="#dashboard">No Real Login or Submissions</a></li>
+          <li><a href="#dashboard">Demo Auth (No Govt Integration)</a></li>
           <li><a href="#dashboard">Accessibility Controls Included</a></li>
         </ul>
       </div>
@@ -1325,7 +1348,42 @@
     </div>
   </footer>
 
+  <!-- Modal: Authenticated Login (Server-Side DB Session + CSRF) -->
+  <div id="auth-login-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="role-modal-box">
+      <div class="role-modal-header">
+        <div class="role-modal-title" id="auth-modal-title">
+          <span class="brand-mark brand-mark-sm" aria-hidden="true">NLAMS</span>
+          <span data-en="Sign In (PostgreSQL Session Auth)" data-hi="साइन इन (डेटाबेस सत्र प्रमाणीकरण)">Sign In (PostgreSQL Session Auth)</span>
+        </div>
+        <button type="button" id="auth-modal-close-btn" class="popup-close-btn" aria-label="Close login dialog">×</button>
+      </div>
+      <div class="role-modal-body">
+        <div id="auth-modal-error" class="wizard-alert" role="alert" style="display:none;"></div>
+        <form id="auth-login-form">
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label" for="auth-username" data-en="Username" data-hi="उपयोगकर्ता नाम">Username</label>
+            <input type="text" id="auth-username" name="username" class="gov-input" autocomplete="username" required placeholder="e.g. demo_officer">
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label" for="auth-password" data-en="Password" data-hi="पासवर्ड">Password</label>
+            <input type="password" id="auth-password" name="password" class="gov-input" autocomplete="current-password" required>
+          </div>
+          <p class="form-help-text" style="margin-bottom:12px;" data-en="Demo accounts are fictitious and use the password configured in backend/.env (DEMO_USER_PASSWORD)." data-hi="डेमो खाते काल्पनिक हैं और backend/.env में सेट पासवर्ड का उपयोग करते हैं।">
+            Demo accounts are fictitious and use the password configured in backend/.env (DEMO_USER_PASSWORD).
+          </p>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" id="auth-cancel-btn" class="btn-secondary" data-en="Cancel" data-hi="रद्द करें">Cancel</button>
+            <button type="submit" id="auth-submit-btn" class="btn-primary" data-en="Sign In" data-hi="लॉग इन करें">Sign In</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Application Script -->
+  <script src="js/api.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/workspace.js"></script>
 </body>
 </html>

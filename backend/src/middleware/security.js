@@ -37,7 +37,7 @@ const corsMiddleware = cors({
     return callback(null, false);
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Request-Id'],
   credentials: config.corsAllowedOrigins.length > 0,
   maxAge: 600
 });

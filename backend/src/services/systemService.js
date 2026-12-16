@@ -1,20 +1,17 @@
 const config = require('../config/env');
+const { checkDatabaseHealth } = require('../db/pool');
 
-/**
- * Returns application metadata for the API root endpoint.
- */
 function getApiInfo() {
   return {
     application: config.appName,
     apiVersion: config.apiVersion,
     status: 'operational',
+    prototypeNotice: 'Student prototype (SIH26016, Team SingularityX). All demo data is fictitious.',
+    spatialMode: 'GEOJSON_JSONB_FALLBACK_NOT_POSTGIS',
     timestamp: new Date().toISOString()
   };
 }
 
-/**
- * Returns runtime health metrics for monitoring probes.
- */
 function getHealthStatus() {
   return {
     status: 'ok',
@@ -26,7 +23,17 @@ function getHealthStatus() {
   };
 }
 
+async function getDbHealthStatus() {
+  const dbStatus = await checkDatabaseHealth();
+  return {
+    status: 'ok',
+    ...dbStatus,
+    timestamp: new Date().toISOString()
+  };
+}
+
 module.exports = {
   getApiInfo,
-  getHealthStatus
+  getHealthStatus,
+  getDbHealthStatus
 };
