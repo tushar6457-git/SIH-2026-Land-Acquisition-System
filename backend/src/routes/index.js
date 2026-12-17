@@ -4,6 +4,7 @@ const authController = require('../controllers/authController');
 const proposalController = require('../controllers/proposalController');
 const parcelController = require('../controllers/parcelController');
 const domainController = require('../controllers/domainController');
+const publicRefController = require('../controllers/publicRefController');
 const { requireAuth, requireCsrf, requirePermission } = require('../middleware/auth');
 
 const router = express.Router();
@@ -101,5 +102,13 @@ router.get('/reports/:type', requirePermission('reports:read'), domainController
 // Audit Trail & SHA-256 Hash-Chain Verification
 router.get('/audit-events', requirePermission('audit:read'), domainController.listAuditEvents);
 router.get('/audit-events/verify', requirePermission('audit:verify'), domainController.verifyAuditChain);
+
+// Read-only Public Reference Data Layer (strictly separate from DEMO_FICTITIOUS records; GET only)
+router.get('/public-reference/summary', requirePermission('proposals:read'), publicRefController.getSummary);
+router.get('/public-reference/projects', requirePermission('proposals:read'), publicRefController.listProjects);
+router.get('/public-reference/projects/:refKey', requirePermission('proposals:read'), publicRefController.getProjectDetail);
+router.get('/public-reference/events', requirePermission('proposals:read'), publicRefController.listEvents);
+router.get('/public-reference/parcel-groups', requirePermission('proposals:read'), publicRefController.listParcelGroups);
+router.get('/public-reference/rr-summaries', requirePermission('proposals:read'), publicRefController.listRrSummaries);
 
 module.exports = router;

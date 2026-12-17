@@ -477,6 +477,12 @@ body.high-contrast .prototype-banner {
   text-overflow: ellipsis;
   flex: 1;
 }
+.ticker-scope-wrap {
+  font-size: 0.7857rem;
+  color: #A34930;
+  font-weight: 700;
+  white-space: nowrap;
+}
 
 /* --------------------------------------------------------------------------
    6. App Layout: Bespoke Indigo Sidebar + Main Canvas
@@ -1938,6 +1944,20 @@ input:checked + .slider:before { transform: translateX(15px); }
   .form-group.full-width {
     grid-column: span 1;
   }
+  .gazette-ticker-bar {
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    gap: 6px 10px;
+  }
+  .ticker-content {
+    white-space: normal;
+    min-width: 0;
+  }
+  .ticker-scope-wrap {
+    white-space: normal;
+    word-break: break-word;
+    width: 100%;
+  }
   .site-header {
     flex-direction: column;
     gap: 16px;
@@ -2216,7 +2236,9 @@ body.high-contrast .live-kpi-tile,
 body.high-contrast .live-detail-box,
 body.high-contrast .live-report-row,
 body.high-contrast .live-parcel-chip,
-body.high-contrast .report-preview-panel {
+body.high-contrast .report-preview-panel,
+body.high-contrast .wizard-draft-banner,
+body.high-contrast .wizard-alert {
   background: #0A0A0A !important;
   background-image: none !important;
   color: #FFFFFF !important;
@@ -2367,5 +2389,200 @@ body.db-live-mode .mock-only-control {
 @media (max-width: 960px) {
   .live-dash-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   20. Phase 3 Public Reference Data Layer (REFERENCE_PUBLIC — Isolated Read-Only)
+   -------------------------------------------------------------------------- */
+.pubref-isolation-banner {
+  margin-bottom: 14px;
+}
+
+.pubref-manifest-bar {
+  margin-top: 10px;
+  padding: 9px 12px;
+  background: var(--canvas-ivory);
+  border: 1px solid var(--border-deckle);
+  border-radius: var(--radius-xs);
+  font-size: 0.8214rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.pubref-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.pubref-project-card {
+  background: var(--canvas-ivory);
+  border: 1.5px solid var(--border-deckle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pubref-project-card.is-selected {
+  border-color: var(--brand-forest);
+  box-shadow: 0 4px 14px -4px rgba(36, 70, 51, 0.2);
+}
+
+.pubref-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pubref-ref-key {
+  font-size: 0.7857rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.pubref-project-name {
+  font-family: var(--font-serif);
+  font-size: 1.0714rem;
+  color: var(--brand-indigo);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.pubref-meta-line {
+  font-size: 0.8214rem;
+  color: var(--text-secondary);
+}
+
+.pubref-stat-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 0.8214rem;
+}
+
+.pubref-stat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px dashed var(--border-deckle);
+  padding-bottom: 3px;
+}
+
+.pubref-stat-label {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.pubref-stat-row strong {
+  text-align: right;
+  word-break: break-word;
+}
+
+.pubref-subheading {
+  font-family: var(--font-serif);
+  font-size: 0.9643rem;
+  color: var(--brand-indigo);
+  margin: 0 0 8px;
+}
+
+.pubref-prov-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.pubref-prov-item {
+  background: var(--canvas-pure, #FFFFFF);
+  border: 1px solid var(--border-deckle);
+  border-radius: var(--radius-xs);
+  padding: 8px 10px;
+}
+
+.pubref-prov-key {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.pubref-prov-val {
+  font-size: 0.8214rem;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.pubref-source-link {
+  color: var(--brand-forest);
+  font-weight: 600;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.pubref-warn-box {
+  margin-top: 10px;
+}
+
+.pubref-official-card {
+  border-left: 4px solid var(--brand-forest);
+}
+
+.pubref-secondary-card {
+  border-left: 4px solid var(--accent-terracotta);
+}
+
+.pubref-discrepancy-list,
+.pubref-compact-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 0.8571rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+body.high-contrast .pubref-project-card,
+body.high-contrast .pubref-prov-item,
+body.high-contrast .pubref-manifest-bar {
+  background: #0A0A0A !important;
+  color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+}
+
+body.high-contrast .pubref-project-name,
+body.high-contrast .pubref-subheading,
+body.high-contrast .pubref-prov-key,
+body.high-contrast .pubref-prov-val,
+body.high-contrast .pubref-stat-label,
+body.high-contrast .pubref-meta-line,
+body.high-contrast .pubref-ref-key,
+body.high-contrast .pubref-source-link,
+body.high-contrast .pubref-discrepancy-list,
+body.high-contrast .pubref-compact-list {
+  color: #FFFFFF !important;
+}
+
+@media (max-width: 1120px) {
+  .pubref-projects-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .pubref-projects-grid,
+  .pubref-prov-grid {
+    grid-template-columns: 1fr;
+  }
+  .pubref-stat-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .pubref-stat-row strong {
+    text-align: left;
   }
 }
