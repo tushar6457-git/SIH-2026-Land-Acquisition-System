@@ -451,6 +451,9 @@
     if (gisStatus) {
       gisStatus.textContent = `${t('spatialFallbackNote')} • Offline mock SVG fallback active.`;
     }
+    if (window.NLAMS_PUBLIC_REF && typeof window.NLAMS_PUBLIC_REF.clear === 'function') {
+      window.NLAMS_PUBLIC_REF.clear();
+    }
   }
 
   function openAuthModal() {
@@ -661,6 +664,23 @@
           el('div', { className: 'live-dash-grid' }, [
             makeCard(t('stateChartTitle'), 'LIVE QUERY', 'badge-blue', [renderLiveStateBarChart(d.stateBreakdown)]),
             makeCard(t('recentAlertsTitle'), `${alerts.length}`, 'badge-saffron', alertsList)
+          ]),
+          el('div', { className: 'wizard-draft-banner live-signin-banner', style: 'margin-top:14px;' }, [
+            el('span', {
+              text: state.lang === 'hi'
+                ? 'सार्वजनिक संदर्भ डेटा (REFERENCE_PUBLIC) इस डेमो डैशबोर्ड के KPI से पूर्णतः पृथक है।'
+                : 'Researched Public Reference Projects (REFERENCE_PUBLIC) are stored separately and NEVER combined with DEMO_FICTITIOUS KPIs above.'
+            }),
+            el('button', {
+              type: 'button',
+              className: 'btn-secondary live-btn-sm',
+              text: state.lang === 'hi' ? 'सार्वजनिक संदर्भ खोलें' : 'Open Public Reference',
+              onClick: () => {
+                if (window.NLAMS_APP && typeof window.NLAMS_APP.activateView === 'function') {
+                  window.NLAMS_APP.activateView('view-public-ref', { updateHash: true });
+                }
+              }
+            })
           ])
         ])
       );
@@ -1552,7 +1572,10 @@
         loadProposals(),
         loadParcelsAndSyncMap(),
         loadRrLive(),
-        loadOperationsPanel()
+        loadOperationsPanel(),
+        window.NLAMS_PUBLIC_REF && typeof window.NLAMS_PUBLIC_REF.refresh === 'function'
+          ? window.NLAMS_PUBLIC_REF.refresh()
+          : Promise.resolve()
       ]);
     } finally {
       state.isRefreshing = false;

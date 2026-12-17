@@ -104,6 +104,17 @@ function toggleLanguage(lang) {
   elements.forEach(el => {
     el.textContent = safeLang === 'hi' ? el.getAttribute('data-hi') : el.getAttribute('data-en');
   });
+  // Preserve active view title & breadcrumb instead of reverting to Dashboard's static data-en/data-hi
+  if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+    const activePanel = document.querySelector('.view-panel.active');
+    if (activePanel && activePanel.id && VIEW_TITLES[activePanel.id]) {
+      const localized = VIEW_TITLES[activePanel.id][safeLang];
+      const titleEl = document.getElementById('page-main-title');
+      const crumbEl = document.getElementById('breadcrumb-current-text');
+      if (titleEl) titleEl.textContent = localized.title;
+      if (crumbEl) crumbEl.textContent = localized.crumb;
+    }
+  }
   if (typeof window !== 'undefined') {
     window.NLAMS_CURRENT_LANG = safeLang;
     if (typeof window.CustomEvent === 'function' && typeof window.dispatchEvent === 'function') {
@@ -139,7 +150,8 @@ const HASH_TO_VIEW = {
   '#gis': 'view-gis',
   '#records': 'view-records',
   '#rr': 'view-rr',
-  '#reports': 'view-reports'
+  '#reports': 'view-reports',
+  '#public-ref': 'view-public-ref'
 };
 
 const VIEW_TO_HASH = {
@@ -148,7 +160,18 @@ const VIEW_TO_HASH = {
   'view-gis': '#gis',
   'view-records': '#records',
   'view-rr': '#rr',
-  'view-reports': '#reports'
+  'view-reports': '#reports',
+  'view-public-ref': '#public-ref'
+};
+
+const VIEW_TITLES = {
+  'view-dashboard': { en: { title: 'Executive Overview Dashboard', crumb: 'Dashboard' }, hi: { title: 'कार्यकारी डैशबोर्ड', crumb: 'डैशबोर्ड' } },
+  'view-proposals': { en: { title: 'Land Acquisition Proposals (RFCTLARR 2013)', crumb: 'Proposals' }, hi: { title: 'भूमि अधिग्रहण प्रस्ताव (RFCTLARR 2013)', crumb: 'प्रस्ताव' } },
+  'view-gis': { en: { title: 'GIS Spatial Tracking & Cadastral Cadastre', crumb: 'GIS Map' }, hi: { title: 'जीआईएस स्थानिक मानचित्र', crumb: 'जीआईएस मानचित्र' } },
+  'view-records': { en: { title: 'Digital Land Records (RoR & Khasra Registry)', crumb: 'Land Records' }, hi: { title: 'डिजिटल भू-अभिलेख एवं मुआवज़ा', crumb: 'भू-अभिलेख' } },
+  'view-rr': { en: { title: 'Rehabilitation & Resettlement (R&R) Monitoring', crumb: 'R&R Tracking' }, hi: { title: 'पुनर्वास एवं पुनर्स्थापन (R&R) ट्रैकिंग', crumb: 'पुनर्वास ट्रैकिंग' } },
+  'view-reports': { en: { title: 'Statutory Reports & Gazette Notifications', crumb: 'Reports' }, hi: { title: 'रिपोर्ट्स, सत्यापन एवं ऑडिट', crumb: 'रिपोर्ट्स एवं गजट' } },
+  'view-public-ref': { en: { title: 'Public Reference Projects (Research Layer)', crumb: 'Public Reference' }, hi: { title: 'सार्वजनिक संदर्भ परियोजनाएं (शोध परत)', crumb: 'सार्वजनिक संदर्भ' } }
 };
 
 function initNavigation() {
@@ -157,17 +180,8 @@ function initNavigation() {
   const breadcrumbCurrent = document.getElementById('breadcrumb-current-text');
   const pageMainTitle = document.getElementById('page-main-title');
 
-  const titlesMap = {
-    'view-dashboard': { en: { title: 'Executive Overview Dashboard', crumb: 'Dashboard' }, hi: { title: 'कार्यकारी डैशबोर्ड', crumb: 'डैशबोर्ड' } },
-    'view-proposals': { en: { title: 'Land Acquisition Proposals (RFCTLARR 2013)', crumb: 'Proposals' }, hi: { title: 'भूमि अधिग्रहण प्रस्ताव (RFCTLARR 2013)', crumb: 'प्रस्ताव' } },
-    'view-gis': { en: { title: 'GIS Spatial Tracking & Cadastral Cadastre', crumb: 'GIS Map' }, hi: { title: 'जीआईएस स्थानिक मानचित्र', crumb: 'जीआईएस मानचित्र' } },
-    'view-records': { en: { title: 'Digital Land Records (RoR & Khasra Registry)', crumb: 'Land Records' }, hi: { title: 'डिजिटल भू-अभिलेख एवं मुआवज़ा', crumb: 'भू-अभिलेख' } },
-    'view-rr': { en: { title: 'Rehabilitation & Resettlement (R&R) Monitoring', crumb: 'R&R Tracking' }, hi: { title: 'पुनर्वास एवं पुनर्स्थापन (R&R) ट्रैकिंग', crumb: 'पुनर्वास ट्रैकिंग' } },
-    'view-reports': { en: { title: 'Statutory Reports & Gazette Notifications', crumb: 'Reports' }, hi: { title: 'रिपोर्ट्स, सत्यापन एवं ऑडिट', crumb: 'रिपोर्ट्स एवं गजट' } }
-  };
-
   function activateView(targetId, options = {}) {
-    if (!titlesMap[targetId]) return false;
+    if (!VIEW_TITLES[targetId]) return false;
 
     navLinks.forEach(l => {
       l.classList.toggle('active', l.getAttribute('data-target') === targetId);
@@ -178,7 +192,7 @@ function initNavigation() {
     });
 
     const activeLang = (typeof window !== 'undefined' && window.NLAMS_CURRENT_LANG === 'hi') ? 'hi' : 'en';
-    const localized = titlesMap[targetId][activeLang];
+    const localized = VIEW_TITLES[targetId][activeLang];
     if (pageMainTitle) pageMainTitle.textContent = localized.title;
     if (breadcrumbCurrent) breadcrumbCurrent.textContent = localized.crumb;
 

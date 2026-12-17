@@ -8,6 +8,7 @@
     "dev": "node --watch server.js",
     "db:migrate": "node src/db/migrate.js",
     "db:seed": "node ../database/seeds/seed.js",
+    "seed:public-ref": "node ../database/seeds/import_public_reference.js",
     "test": "node --test tests/*.test.js"
   },
   "keywords": [

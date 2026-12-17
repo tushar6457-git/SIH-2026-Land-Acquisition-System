@@ -108,7 +108,7 @@
     <span class="ticker-content" id="live-ticker-text">
       Fictitious sample alert: Preliminary Notification under Section 11(1) of RFCTLARR Act 2013 previewed for Thane-Palghar Industrial Corridor demo parcels (P-409A to 413).
     </span>
-    <span style="font-size: 11px; color: #A34930; font-weight: 700; white-space: nowrap;">
+    <span class="ticker-scope-wrap">
       Scope: <span id="role-scope-badge">Demo Scope: All States (Mock Data)</span>
     </span>
   </div>
@@ -190,6 +190,17 @@
                 <path d="M18 13l-4 4-2-1 1-2 4-4a1.4 1.4 0 0 1 2 2z" fill="currentColor" fill-opacity="0.3"/>
               </svg>
               <span data-en="Reports" data-hi="रिपोर्ट्स एवं गजट">Reports</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#public-ref" class="nav-link" data-target="view-public-ref" id="nav-public-ref">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                <circle cx="12" cy="10" r="2.5" fill="currentColor" fill-opacity="0.25"/>
+                <path d="M9 14h6"/>
+              </svg>
+              <span data-en="Public Reference" data-hi="सार्वजनिक संदर्भ">Public Reference</span>
             </a>
           </li>
         </ul>
@@ -1263,6 +1274,13 @@
           </div>
         </div>
       </section>
+
+      <!-- ====================================================================
+           VIEW 7: Public Reference Data Layer (Read-Only Research Projects)
+           ==================================================================== -->
+      <section id="view-public-ref" class="view-panel">
+        <div id="public-ref-mount" class="live-mvp-mount"></div>
+      </section>
     </main>
   </div>
 
@@ -1385,5 +1403,6 @@
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
   <script src="js/workspace.js"></script>
+  <script src="js/publicRef.js"></script>
 </body>
 </html>
